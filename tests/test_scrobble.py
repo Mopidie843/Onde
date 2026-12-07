@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import db, library, main, scrobble, users
+from loom import db, library, main, scrobble, users
 
 LB = "https://api.listenbrainz.org"
 TOKEN = "abcd-1234-efgh-5678"

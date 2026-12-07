@@ -12,7 +12,7 @@ import json
 import httpx
 import pytest
 
-from onde import downloader
+from loom import downloader
 
 PID = "37i9dQZF1DXcBWIGoYBM5M"
 EMBED = f"https://open.spotify.com/embed/playlist/{PID}"
@@ -164,7 +164,7 @@ def test_rate_limited(http):
 
 def test_deezer_playlist_retries_quota(http, monkeypatch):
     """L'API Deezer renvoie son dépassement de quota en HTTP 200 : on patiente puis on réessaie."""
-    from onde import covers
+    from loom import covers
     monkeypatch.setattr(covers, "DEEZER_QUOTA_WAIT", 0.0)
     answers = iter([
         httpx.Response(200, json={"error": {"type": "Exception", "message": "Quota limit exceeded", "code": 4}}),
@@ -252,3 +252,82 @@ def test_search_download_uses_parts_without_meta(monkeypatch, tmp_path):
     with pytest.raises(RuntimeError):
         downloader.search_download("bigflo et oli - alors alors")
     assert seen == {"probe": "bigflo et oli alors alors", "title": "alors alors", "artist": "bigflo et oli"}
+
+
+def test_download_error_is_surfaced(tmp_path, monkeypatch):
+    """yt-dlp ignore les erreurs de téléchargement (only_download) : Loom doit quand même dire pourquoi."""
+    class FakeYDL:
+        def __init__(self, opts):
+            self.opts = opts
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def extract_info(self, url, download=True):
+            self.opts["logger"].error("Sign in to confirm you're not a bot.")
+            return {"entries": [None]}
+
+    import sys
+    import types
+    monkeypatch.setitem(sys.modules, "yt_dlp", types.SimpleNamespace(YoutubeDL=FakeYDL))
+    with pytest.raises(RuntimeError, match="anti-robot"):
+        downloader._download("ytsearch1:rien", tmp_path / "essai")
+
+
+def test_download_falls_back_to_ytsearch(monkeypatch, tmp_path):
+    """Candidat SoundCloud DRM-protégé (ou 403 passager) : repli sur une recherche YouTube, pas d'échec sec."""
+    monkeypatch.setattr(downloader, "_need_ytdlp", lambda: None)
+    monkeypatch.setattr(downloader.covers, "search_meta", lambda q, limit=10: {"results": []})
+    monkeypatch.setattr(downloader, "_pick_best", lambda *a: ({"url": "sc-drm"}, "scsearch"))
+    tried = []
+
+    def dl(url, base):
+        tried.append(url)
+        if url == "sc-drm":
+            raise RuntimeError("This video is DRM protected")
+        return base.with_suffix(".mp3"), {"title": "ok"}
+
+    monkeypatch.setattr(downloader, "_download", dl)
+    monkeypatch.setattr(downloader, "_finish", lambda mp3, entry, meta, q: {"status": "added", "tried": tried})
+    res = downloader.search_download("Artiste - Titre")
+    assert tried == ["sc-drm", "ytsearch1:Artiste Titre"]
+    assert res["status"] == "added"
+
+
+# --------------------------------------------------------------------------- déjà en bibliothèque
+def test_search_download_skips_when_same_track_exists(fresh_db, monkeypatch):
+    """Re-import d'un morceau déjà présent : l'empreinte audio change avec la source, mais
+    artiste + titre non. Loom répond « duplicate » sans rien télécharger."""
+    from loom import db
+    db.x("INSERT INTO albums(id, key, name, artist) VALUES(1, 'a', 'Cheese', 'Stromae')")
+    db.x("INSERT INTO tracks(id, path, title, artist, album_id, search) VALUES(5, '/m/5.mp3', "
+         "'Alors on danse (Remastered)', 'Stromae', 1, ?)", db.norm("stromae alors on danse"))
+    monkeypatch.setattr(downloader, "_need_ytdlp", lambda: None)
+    monkeypatch.setattr(downloader.covers, "search_meta", lambda q, limit=10: {"results": [STROMAE]})
+    tried = []
+    monkeypatch.setattr(downloader, "_pick_best", lambda *a: tried.append(a))
+    monkeypatch.setattr(downloader, "_download", lambda u, base: tried.append(u))
+
+    res = downloader.search_download("Stromae - Alors on danse")
+
+    assert res["status"] == "duplicate"
+    assert res["track"]["id"] == 5
+    assert tried == []
+
+
+def test_search_download_still_downloads_new_track(fresh_db, monkeypatch):
+    """Titre absent de la bibliothèque : le téléchargement part normalement."""
+    from loom import db
+    db.x("INSERT INTO albums(id, key, name, artist) VALUES(1, 'a', 'Album', 'JOYCA')")
+    db.x("INSERT INTO tracks(id, path, title, artist, album_id, search) VALUES(5, '/m/5.mp3', "
+         "'Millionaire', 'JOYCA', 1, ?)", db.norm("joyca millionaire"))
+    monkeypatch.setattr(downloader, "_need_ytdlp", lambda: None)
+    monkeypatch.setattr(downloader.covers, "search_meta", lambda q, limit=10: {"results": [STROMAE]})
+    monkeypatch.setattr(downloader, "_pick_best", lambda *a: None)
+    monkeypatch.setattr(downloader, "_download", lambda u, base: (base.with_suffix(".mp3"), {"title": "ok"}))
+    monkeypatch.setattr(downloader, "_finish", lambda mp3, entry, meta, q: {"status": "added"})
+
+    assert downloader.search_download("Stromae - Alors on danse")["status"] == "added"

@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import config, db, main, users
+from loom import config, db, main, users
 
 
 async def _no_sleep(*a, **k):
@@ -94,6 +94,21 @@ def test_likes_and_playlists_are_per_profile(app):
     pote.post("/api/tracks/3/played")
     assert [t["id"] for t in pote.get("/api/history").json()] == [3]
     assert admin.get("/api/history").json() == []
+
+
+def test_liked_order_restamps_in_file_order(app):
+    """Import CSV : le 1er id fourni = like le plus récent (tout en haut, comme Spotify)."""
+    c = login(app, "Pote", "pote-pass")
+    admin = login(app, config.ADMIN_NAME, "admin-pass")
+    admin.put("/api/liked/2")
+    for tid in (1, 2, 3):
+        c.put(f"/api/liked/{tid}")
+    assert [t["id"] for t in c.get("/api/liked").json()] == [3, 2, 1]
+    r = c.put("/api/liked/order", json={"ids": [1, 3, 2]})
+    assert r.status_code == 200
+    assert [t["id"] for t in c.get("/api/liked").json()] == [1, 3, 2]
+    # les likes des autres profils ne bougent pas
+    assert [t["id"] for t in admin.get("/api/liked").json()] == [2]
 
 
 def test_invite_flow(app):
@@ -294,7 +309,7 @@ def test_pwreq_dismiss(app, monkeypatch):
     assert admin.delete(f"/api/pwreqs/{rid}").status_code == 200
     assert admin.get("/api/pwreqs").json()["requests"] == []
     # les notifications d'« ask » sont aussi cachées aux amis
-    from onde import notify
+    from loom import notify
     notify.add("ask", "Demande de X", "…")
     pote = login(app, "Pote", "pote-pass")
     assert all(e["kind"] != "ask" for e in pote.get("/api/notifications?after=0").json().get("events", []))
@@ -318,7 +333,7 @@ def test_app_forgot_without_mail(app, monkeypatch):
 # ------------------------------------------------------------------ suppression, invitations, ménage
 def test_deleted_profile_leaves_nothing_to_a_newcomer(app):
     """Un profil supprimé emporte suivis, reprise, partages, notifications ; son numéro ne resservira pas."""
-    from onde import follow, notify, quota, share
+    from loom import follow, notify, quota, share
     pote_id = next(u["id"] for u in users.all_users() if u["name"] == "Pote")
     with users.use(users.get(pote_id)):
         follow.follow("Artiste")

@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import autoupdate, config, main, restart, settings, terms, users
+from loom import autoupdate, config, main, restart, settings, terms, users
 
 
 def _zip(version="9.9.9") -> bytes:

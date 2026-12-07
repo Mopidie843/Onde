@@ -5,8 +5,8 @@ import random
 
 import pytest
 
-from onde import db, discover
-from onde.pi_player import PiPlayer
+from loom import db, discover
+from loom.pi_player import PiPlayer
 
 
 @pytest.fixture
@@ -54,7 +54,7 @@ def test_radio_with_rng_is_reproducible(fresh_db):
 def test_smart_random_order_changes_between_weeks(fresh_db, monkeypatch):
     import datetime
 
-    from onde import smart
+    from loom import smart
 
     spec = smart.validate({"match": "all", "rules": [], "sort": "random", "limit": 50})
 

@@ -1,10 +1,10 @@
 @echo off
 rem -------------------------------------------------------------
-rem  Onde - version Windows (pour tester sur un PC).
-rem  Double-clique : installe tout la 1re fois puis lance Onde.
+rem  Loom - version Windows (pour tester sur un PC).
+rem  Double-clique : installe tout la 1re fois puis lance Loom.
 rem  Sur le Raspberry Pi, utilise plutot ./start.sh
 rem -------------------------------------------------------------
-title Onde
+title Loom
 cd /d "%~dp0"
 
 set "PY="
@@ -31,7 +31,7 @@ if errorlevel 1 (
   copy /y requirements.txt ".venv\.onde-req" >nul
 )
 
-rem outils Windows fournis (ffmpeg.exe) : Onde les trouve dans windows\tools
+rem outils Windows fournis (ffmpeg.exe) : Loom les trouve dans windows\tools
 set "HAVE_FF="
 where ffmpeg >nul 2>nul
 if not errorlevel 1 set "HAVE_FF=1"
@@ -39,7 +39,7 @@ if exist "windows\tools\ffmpeg.exe" set "HAVE_FF=1"
 if not defined HAVE_FF call "windows\tools\telecharger-outils.bat"
 if exist "windows\tools\ffmpeg.exe" set "PATH=%PATH%;%~dp0windows\tools"
 
-rem start.bat ia : installe le calage des paroles par IA (stable-whisper), puis lance Onde
+rem start.bat ia : installe le calage des paroles par IA (stable-whisper), puis lance Loom
 if /i "%~1"=="ia" (
   echo * Installation de l'IA des paroles ^(plusieurs minutes, ~2 Go^)...
   ".venv\Scripts\python.exe" -m onde.align install || (echo Echec de l'installation de l'IA & pause & exit /b 1)
@@ -52,7 +52,7 @@ if exist onde.env for /f "tokens=1,* delims==" %%a in ('findstr /b /c:"ONDE_PORT
 rem ouvre le navigateur quand le serveur est pret (http://localhost marche aussi avec le HTTPS active)
 start "" /b cmd /c "timeout /t 3 /nobreak >nul & start http://localhost:%PORT%"
 
-rem Onde peut se redemarrer lui-meme (ex. activation du HTTPS dans Reglages) : code de sortie 3
+rem Loom peut se redemarrer lui-meme (ex. activation du HTTPS dans Reglages) : code de sortie 3
 set "ONDE_LAUNCHER=start.bat"
 :run
 ".venv\Scripts\python.exe" -m onde

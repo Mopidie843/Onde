@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from onde import config, transcode
+from loom import config, transcode
 
 
 @pytest.fixture

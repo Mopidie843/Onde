@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from onde import clean
+from loom import clean
 
 
 @pytest.mark.parametrize("raw, parts", [
@@ -54,7 +54,7 @@ def test_artist_name():
 
 
 def test_downloader_titles_are_cleaned():
-    from onde import downloader
+    from loom import downloader
     assert downloader._clean_title("Kali Uchis - Moonlight 🌙 (Official Video) [4K]") == "Kali Uchis - Moonlight"
     # « Titre ~ Artiste » : jamais pris pour « Artiste - Titre » (pas de tiret simple)
     out = downloader._clean_title("MOONLIGHT🌙~ Kali Uchis || [AMV] COLORs ;; Sub. Español 4K")

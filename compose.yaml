@@ -1,0 +1,31 @@
+services:
+  loom:
+    build: .
+    image: loom-local
+    container_name: loom
+    restart: unless-stopped
+    ports:
+      - "30800:30800"
+    environment:
+      LOOM_PORT: "30800"           # ton port, gardé : le conteneur écoute aussi dessus en interne
+      LOOM_MUSIC_DIR: /music
+      LOOM_DATA_DIR: /data
+      LOOM_PI_PLAYER: "0"          # pas de mode enceinte dans le conteneur
+      LOOM_SCAN_INTERVAL: "300"    # scan de la bibliothèque toutes les 5 min
+      # LOOM_PASSWORD: "un-mot-de-passe"   # à activer si accès hors maison
+    volumes:
+      - /mnt/tank/media/musique:/music
+      - /mnt/tank/docker/onde/data:/data
+
+  # Accès hors maison (optionnel) : `docker compose --profile tunnel up -d`
+  # Une adresse https://…trycloudflare.com est affichée dans `docker logs loom-tunnel` :
+  # tunnelle sortante, sans ouvrir de port sur ta box, sans compte. L'adresse change à chaque
+  # recréation du conteneur ; mets LOOM_PASSWORD sur le service loom avant de l'activer.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: loom-tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --url http://loom:30800
+    depends_on:
+      - loom

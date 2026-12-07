@@ -4,8 +4,8 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import api_models as M
-from onde import config, db, main, users
+from loom import api_models as M
+from loom import config, db, main, users
 
 
 @pytest.fixture

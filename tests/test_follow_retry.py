@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from onde import db, downloader, follow
+from loom import db, downloader, follow
 
 
 @pytest.fixture

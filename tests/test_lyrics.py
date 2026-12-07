@@ -7,7 +7,7 @@ import time
 import httpx
 import pytest
 
-from onde import db, lyrics, settings
+from loom import db, lyrics, settings
 
 GET = "https://lrclib.net/api/get"
 SEARCH = "https://lrclib.net/api/search"
@@ -309,7 +309,7 @@ MESSY = "MOONLIGHT🌙~ Kali Uchis || [AMV] COLORs ;; Sub. Español 4K"
 
 
 def test_search_name_example():
-    from onde import clean
+    from loom import clean
     assert clean.search_name(MESSY, "Artiste inconnu") == "MOONLIGHT — Kali Uchis"
     assert clean.search_name(MESSY, "Kali Uchis") == "MOONLIGHT — Kali Uchis"
     assert clean.parse(MESSY).parts == ["MOONLIGHT", "Kali Uchis"]

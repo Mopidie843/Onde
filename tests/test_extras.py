@@ -8,7 +8,7 @@ import zipfile
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import backup, config, db, discover, downloader, first_run, follow, jam, library, main, tidy, updater, users
+from loom import backup, config, db, discover, downloader, first_run, follow, jam, library, main, tidy, updater, users
 
 
 @pytest.fixture
@@ -121,7 +121,7 @@ def test_backup_encrypted_roundtrip(lib, tmp_path):
     with pytest.raises(ValueError):
         backup.open_file(f, "mauvaise")
     backup.stage_restore(r["file"])
-    assert config.DB_PATH.with_name("onde.db.restore").is_file()
+    assert config.DB_PATH.with_name("loom.db.restore").is_file()
     with pytest.raises(ValueError):
         backup.stage_restore("../../etc/passwd")
 

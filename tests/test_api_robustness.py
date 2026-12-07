@@ -15,7 +15,7 @@ import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
-from onde import jam, main, settings, users, web
+from loom import jam, main, settings, users, web
 
 SKIP = {  # action lourde ou effet de bord hors de la base de test
     ("POST", "/api/settings/https"), ("POST", "/api/update"), ("POST", "/api/update/check"),

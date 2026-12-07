@@ -6,7 +6,7 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import devlog, main
+from loom import devlog, main
 
 
 @pytest.fixture
@@ -16,12 +16,12 @@ def client(fresh_db):
 
 
 def test_logs_are_captured_and_paged(client):
-    logging.getLogger("onde.lyrics").info("bonjour la console")
+    logging.getLogger("loom.lyrics").info("bonjour la console")
     r = client.get("/api/dev/logs").json()
-    assert any(i["message"] == "bonjour la console" and i["source"] == "onde.lyrics" for i in r["items"])
+    assert any(i["message"] == "bonjour la console" and i["source"] == "loom.lyrics" for i in r["items"])
     last = r["last"]
     assert client.get(f"/api/dev/logs?after={last}").json()["items"] == []
-    logging.getLogger("onde").warning("attention")
+    logging.getLogger("loom").warning("attention")
     new = client.get(f"/api/dev/logs?after={last}&wait=2").json()["items"]
     assert [i["message"] for i in new] == ["attention"] and new[0]["level"] == "WARNING"
 
@@ -30,7 +30,7 @@ def test_exceptions_have_traceback(client):
     try:
         1 / 0
     except ZeroDivisionError:
-        logging.getLogger("onde").exception("échec")
+        logging.getLogger("loom").exception("échec")
     item = client.get("/api/dev/logs").json()["items"][-1]
     assert "ZeroDivisionError" in item["message"]
 
@@ -65,7 +65,7 @@ def test_info_and_debug(client, monkeypatch):
     assert d["version"] and d["memory"] is not None and "settings" in d and d["paths"]["music"]
     assert d["env"]["ONDE_PASSWORD"] == "••••••" and "secret123" not in str(d)
     assert client.put("/api/dev/debug", json={"on": True}).json()["debug"] is True
-    logging.getLogger("onde.net").debug("détail")
+    logging.getLogger("loom.net").debug("détail")
     assert any(i["message"] == "détail" for i in client.get("/api/dev/logs").json()["items"])
     assert client.put("/api/dev/debug", json={"on": False}).json()["debug"] is False
 

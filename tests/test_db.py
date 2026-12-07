@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-from onde import db
+from loom import db
 
 
 def tables() -> set[str]:

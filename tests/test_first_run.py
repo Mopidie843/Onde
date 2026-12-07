@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from onde import db, downloader, first_run, library, settings
+from loom import db, downloader, first_run, library, settings
 
 
 @pytest.fixture

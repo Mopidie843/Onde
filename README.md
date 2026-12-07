@@ -1,18 +1,18 @@
-# ♪ Onde — ton Spotify à la maison
+# ♪ LOOM (ex-Loom) — ton Spotify à la maison
 
-Onde transforme ton **Raspberry Pi 5** en serveur musical privé. Depuis n'importe quel téléphone,
+Loom transforme ton **Raspberry Pi 5** en serveur musical privé. Depuis n'importe quel téléphone,
 tablette ou PC connecté au même Wi-Fi, tu retrouves une interface façon Spotify : bibliothèque,
 playlists, titres likés, recherche instantanée et lecteur plein écran. Tu importes tes MP3 d'un
 glisser-déposer et les pochettes s'ajoutent toutes seules.
 
 - **Importer** : glisse des fichiers ou des dossiers entiers (MP3, M4A, FLAC, OGG, OPUS, WAV, AIFF, WMA,
   APE…), un album en `.zip`, colle un lien direct, ou **tape simplement le nom d'une musique** (« Artiste -
-  Titre »). Onde cherche d'abord ses vraies infos (iTunes/Deezer : titre, artiste, album, durée, pochette),
+  Titre »). Loom cherche d'abord ses vraies infos (iTunes/Deezer : titre, artiste, album, durée, pochette),
   puis compare plusieurs résultats YouTube — et SoundCloud si besoin — pour choisir le meilleur (audio
-  officiel, bonne durée, sans live ni remix), le télécharge en MP3 et écrit tags + pochette tout seul. Onde
+  officiel, bonne durée, sans live ni remix), le télécharge en MP3 et écrit tags + pochette tout seul. Loom
   range tout dans `Musique/Artiste/Album/` et repère les doublons.
 - **Télécharger** : un titre, un album ou une playlist entière (en .zip), sur n'importe quel appareil.
-- **Pochettes** : Onde utilise la pochette intégrée au MP3 ou une image `cover.jpg` du dossier. Sinon, il
+- **Pochettes** : Loom utilise la pochette intégrée au MP3 ou une image `cover.jpg` du dossier. Sinon, il
   la **cherche automatiquement en ligne** (Apple Music, Deezer). Tu peux aussi la changer à la main
   (recherche, image de ton téléphone, lien ou copier-coller). Elle est écrite dans le fichier MP3 lui-même.
 - **Écran verrouillé** : la musique continue quand le téléphone est verrouillé. Titre, pochette et
@@ -22,7 +22,7 @@ glisser-déposer et les pochettes s'ajoutent toutes seules.
 - **AirPlay et Chromecast** : depuis le bouton « Appareil » du lecteur (AirPlay sur iPhone/iPad/Mac avec
   Safari, Chromecast avec Chrome — le Chromecast ne marche qu'en HTTP).
 - **Écoute hors connexion** : le bouton de téléchargement d'un album, d'une playlist ou des titres likés
-  garde la musique sur ton téléphone ou ton PC. Loin du Pi (voiture, métro, voyage), Onde s'ouvre et joue
+  garde la musique sur ton téléphone ou ton PC. Loin du Pi (voiture, métro, voyage), Loom s'ouvre et joue
   ce que tu as téléchargé ; tes écoutes sont comptées au retour. Pour que l'appli s'ouvre sans le Pi, il faut
   le HTTPS avec le certificat installé (Réglages › Accès sécurisé) et, sur téléphone, l'icône sur l'écran d'accueil.
 - **Playlists intelligentes** : elles se remplissent toutes seules selon des règles (genre, année, écoutes,
@@ -45,7 +45,7 @@ chmod +x start.sh
 ```
 
 C'est tout. Le script installe tout ce qu'il faut (Python, dépendances, `mpv` pour le mode enceinte),
-crée la configuration et une **icône « Onde » sur le bureau**. Il fait aussi démarrer Onde
+crée la configuration et une **icône « Loom » sur le bureau**. Il fait aussi démarrer Loom
 **automatiquement à chaque allumage du Pi**.
 
 À la fin, il affiche l'adresse à ouvrir, par exemple :
@@ -55,7 +55,7 @@ http://192.168.1.42:8000
 http://raspberrypi.local:8000
 ```
 
-> Tu préfères lancer Onde à la main, sans démarrage automatique ? `./start.sh` (arrêt : Ctrl+C).
+> Tu préfères lancer Loom à la main, sans démarrage automatique ? `./start.sh` (arrêt : Ctrl+C).
 
 ## 2. Sur ton téléphone
 
@@ -79,10 +79,10 @@ http://raspberrypi.local:8000
 
 | Commande | Effet |
 |---|---|
-| `./start.sh` | installe si besoin puis lance Onde dans le terminal |
+| `./start.sh` | installe si besoin puis lance Loom dans le terminal |
 | `./start.sh service` | démarrage automatique au boot (conseillé) |
 | `./start.sh open` | lance en arrière-plan et ouvre l'appli sur le Pi |
-| `./start.sh kiosk` | Onde en plein écran sur l'écran du Pi (écran tactile) |
+| `./start.sh kiosk` | Loom en plein écran sur l'écran du Pi (écran tactile) |
 | `./start.sh kiosk --boot` | idem, à chaque démarrage du bureau |
 | `./start.sh restart` / `stop` / `status` | redémarrer / arrêter / état |
 | `./start.sh logs` | journal en direct |
@@ -93,11 +93,11 @@ http://raspberrypi.local:8000
 | `./start.sh server headless` / `desktop` | démarrer sans / avec le bureau (au prochain redémarrage) |
 | `./start.sh remote` | accès hors de la maison via Tailscale : `private` (par défaut, appli Tailscale sur le téléphone), `public` (sans appli, mot de passe de 8 caractères minimum), `status`, `off` |
 | `./start.sh server status` / `backup` | état du serveur / sauvegarde de la base tout de suite |
-| `./start.sh hotspot` | le Pi diffuse son propre Wi-Fi « Onde-Music » (voir ci-dessous) |
+| `./start.sh hotspot` | le Pi diffuse son propre Wi-Fi « Loom-Music » (voir ci-dessous) |
 | `./start.sh hotspot auto` | mode voiture : point d'accès tout seul quand aucun Wi-Fi connu n'est à portée |
 | `./start.sh hotspot off` / `status` | revenir au Wi-Fi habituel / état et QR codes |
 
-Sur un PC Windows : double-clique sur **`start.bat`** (avec Python), ou utilise **`Onde.exe`** (sans Python,
+Sur un PC Windows : double-clique sur **`start.bat`** (avec Python), ou utilise **`Loom.exe`** (sans Python,
 voir plus bas).
 
 ### Mode nomade : le Pi crée son propre Wi-Fi (voiture, vacances, sans box)
@@ -106,25 +106,25 @@ voir plus bas).
 ./start.sh hotspot
 ```
 
-Le Pi diffuse le Wi-Fi **Onde-Music** (mot de passe `ondemusic`), lance Onde, et affiche deux QR codes :
-le premier connecte le téléphone à ce Wi-Fi, le second ouvre Onde (`http://10.42.0.1:8000`). Si le
+Le Pi diffuse le Wi-Fi **Loom-Music** (mot de passe `ondemusic`), lance Loom, et affiche deux QR codes :
+le premier connecte le téléphone à ce Wi-Fi, le second ouvre Loom (`http://10.42.0.1:8000`). Si le
 téléphone signale « pas d'accès à Internet », choisis « Rester connecté ». Le point d'accès reste allumé
 jusqu'au prochain redémarrage du Pi ou jusqu'à `./start.sh hotspot off`.
 
 - **En voiture, sans rien taper :** `./start.sh hotspot auto` (une fois, à la maison). À chaque démarrage,
   si aucun Wi-Fi connu n'est à portée, le Pi diffuse le sien ; il revient tout seul sur ton Wi-Fi habituel
   dès qu'il le retrouve (vérifié toutes les 5 minutes, jamais pendant qu'un appareil est connecté).
-  Onde démarre aussi tout seul (le service est installé si besoin).
+  Loom démarre aussi tout seul (le service est installé si besoin).
 - **Nom et mot de passe :** `ONDE_HOTSPOT_SSID`, `ONDE_HOTSPOT_PASSWORD` (8 à 63 caractères simples)
   et `ONDE_HOTSPOT_IFNAME` (`wlan0`) dans `onde.env` — change le mot de passe par défaut, il est le même
   pour tout le monde.
 - Il faut NetworkManager (Raspberry Pi OS « Bookworm » ou plus récent) et le pays du Wi-Fi réglé
   (`sudo raspi-config` → *Localisation Options* → *WLAN Country*). En SSH par le Wi-Fi, la session se coupe
-  au passage en point d'accès : c'est normal, Onde continue de tourner.
+  au passage en point d'accès : c'est normal, Loom continue de tourner.
 
-### Onde.exe (Windows, sans installer Python, sans ligne de commande)
+### Loom.exe (Windows, sans installer Python, sans ligne de commande)
 
-`Onde.exe` est un fichier unique : double-clic, Onde démarre sans fenêtre noire et s'ouvre dans le
+`Loom.exe` est un fichier unique : double-clic, Loom démarre sans fenêtre noire et s'ouvre dans le
 navigateur. Une icône près de l'horloge permet de l'ouvrir, d'afficher l'adresse à taper sur le téléphone
 (*Réglages*), de le lancer au démarrage de Windows, ou de quitter. Au premier lancement, Windows demande
 d'autoriser le réseau privé : accepte, sinon le téléphone ne pourra pas se connecter. Les réglages
@@ -132,39 +132,39 @@ d'autoriser le réseau privé : accepte, sinon le téléphone ne pourra pas se c
 `%USERPROFILE%\\.local\\share\\onde`. Pour la conversion et le téléchargement par nom, pose un `ffmpeg.exe`
 dans le même dossier.
 
-**Obtenir `Onde.exe` sans rien taper :** GitHub le fabrique pour toi.
+**Obtenir `Loom.exe` sans rien taper :** GitHub le fabrique pour toi.
 1. Sur github.com, crée un dépôt (privé), puis *Add file → Upload files* et glisse tout le contenu du dossier
    `onde` (y compris le dossier `.github`).
-2. Attends 5 à 10 minutes (onglet *Actions*), puis ouvre *Releases* (colonne de droite) : `Onde.exe`
+2. Attends 5 à 10 minutes (onglet *Actions*), puis ouvre *Releases* (colonne de droite) : `Loom.exe`
    est à télécharger. À chaque nouvel envoi de fichiers, une nouvelle version est fabriquée.
 
-(Autre voie, sur un PC avec Python : double-clic sur `build_exe.bat`, résultat dans `dist\\Onde.exe`.)
+(Autre voie, sur un PC avec Python : double-clic sur `build_exe.bat`, résultat dans `dist\\Loom.exe`.)
 
-### Application Android (Onde.apk)
+### Application Android (Loom.apk)
 
-Un fichier à installer sur le téléphone, qui ouvre Onde en plein écran et fait ce qu'un navigateur ne sait pas faire :
-- **retrouve ton Onde tout seul** sur le Wi-Fi (maison, ou Wi-Fi « Onde-Music » du Pi en voiture) ;
+Un fichier à installer sur le téléphone, qui ouvre Loom en plein écran et fait ce qu'un navigateur ne sait pas faire :
+- **retrouve ton Loom tout seul** sur le Wi-Fi (maison, ou Wi-Fi « Loom-Music » du Pi en voiture) ;
 - **musique en arrière-plan, écran éteint**, avec la notification (pochette, précédent / pause / suivant),
   l'écran verrouillé, le casque et les commandes de la voiture ;
-- **reste sur le Wi-Fi du Pi** même sans Internet (Android bascule sinon sur la 4G et perd Onde) ;
+- **reste sur le Wi-Fi du Pi** même sans Internet (Android bascule sinon sur la 4G et perd Loom) ;
 - **notifications** (version 1.1) : paroles synchronisées par l'IA, musique ajoutée, téléchargement terminé, fin de la minuterie
-  de sommeil, et « Onde est injoignable / de retour » ; chacune se coupe dans *Réglages*. Le serveur les tient dans un journal
+  de sommeil, et « Loom est injoignable / de retour » ; chacune se coupe dans *Réglages*. Le serveur les tient dans un journal
   que l'appli interroge (aucun service tiers, aucun compte). Elles arrivent tant que l'appli vit ; pour les recevoir appli
-  fermée, active *Notifications même appli fermée* (icône discrète permanente) et retire l'optimisation de batterie pour Onde ;
+  fermée, active *Notifications même appli fermée* (icône discrète permanente) et retire l'optimisation de batterie pour Loom ;
 - **à distance** : deux adresses, maison et distance. L'appli essaie la maison, puis la distance (4G, autre Wi-Fi), et bascule
   toute seule en cas de panne (voir « Accès à distance » plus bas) ;
 - imports de musique, téléchargements, mot de passe retenu, et « Changer de serveur » dans *Réglages*.
 
-**Installer :** copie `Onde.apk` sur le téléphone (câble, mail, Drive…), ouvre-le, et autorise l'installation depuis
-cette source quand Android le demande. Au premier lancement : *Chercher mon Onde* (ou tape l'adresse du Pi).
+**Installer :** copie `Loom.apk` sur le téléphone (câble, mail, Drive…), ouvre-le, et autorise l'installation depuis
+cette source quand Android le demande. Au premier lancement : *Chercher mon Loom* (ou tape l'adresse du Pi).
 Android 13 et plus demande l'autorisation d'afficher les notifications : accepte, c'est elle qui montre les commandes
 de lecture. Android 5.0 minimum.
 
 **Fabriquer l'APK soi-même** (Linux, Raspberry Pi OS compris) :
 `sudo apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange android-sdk-platform-23`
-puis `./android/build.sh` : le résultat est `android/build/Onde.apk`. Garde `android/build/onde.keystore` : c'est la clé
+puis `./android/build.sh` : le résultat est `android/build/Loom.apk`. Garde `android/build/onde.keystore` : c'est la clé
 de signature, indispensable pour que les futures versions s'installent par-dessus celle-ci. Sans rien installer, GitHub
-le fait aussi (même principe que pour `Onde.exe`) : l'APK arrive dans *Releases*.
+le fait aussi (même principe que pour `Loom.exe`) : l'APK arrive dans *Releases*.
 
 ## 5. Réglages (`onde.env`)
 
@@ -182,7 +182,7 @@ Le fichier est créé au premier lancement. Après une modification : `./start.s
 | `ONDE_MAX_UPLOAD_MB` | `1024` | taille maximale d'un import |
 | `ONDE_MPV_ARGS` | — | options de mpv pour le mode enceinte (sortie audio…) |
 | `ONDE_HTTPS` | `0` | HTTPS sur le réseau local (plus simple : l'interrupteur dans *Réglages → Accès sécurisé*) |
-| `ONDE_HOTSPOT_SSID` | `Onde-Music` | nom du Wi-Fi du mode nomade |
+| `ONDE_HOTSPOT_SSID` | `Loom-Music` | nom du Wi-Fi du mode nomade |
 | `ONDE_HOTSPOT_PASSWORD` | `ondemusic` | son mot de passe (8 à 63 caractères) |
 | `ONDE_HOTSPOT_IFNAME` | `wlan0` | interface Wi-Fi du Pi |
 
@@ -190,14 +190,14 @@ Le fichier est créé au premier lancement. Après une modification : `./start.s
 `ONDE_MPV_ARGS=--audio-device=alsa/hdmi:CARD=vc4hdmi0,DEV=0`. Le Pi 5 n'a pas de prise jack : utilise
 le HDMI, une carte son USB ou une enceinte Bluetooth appairée.
 
-**HTTPS local (cadenas dans le navigateur) :** dans Onde, *Réglages → Accès sécurisé*, active
-l'interrupteur. Onde installe au besoin ce qu'il lui faut, crée son certificat et redémarre tout seul en
+**HTTPS local (cadenas dans le navigateur) :** dans Loom, *Réglages → Accès sécurisé*, active
+l'interrupteur. Loom installe au besoin ce qu'il lui faut, crée son certificat et redémarre tout seul en
 quelques secondes (pour le désactiver : même interrupteur). Les anciens liens en `http://` (favoris, icône
 sur l'écran d'accueil) continuent de marcher : ils sont redirigés automatiquement. Sur le Pi lui-même
 (kiosque), `http://localhost` reste en HTTP simple, sans avertissement.
 
 Au premier accès, chaque appareil affiche un avertissement « connexion non privée » : c'est normal pour un
-serveur privé. Pour ne plus jamais le voir, installe le certificat d'Onde **une fois par appareil** — la même
+serveur privé. Pour ne plus jamais le voir, installe le certificat d'Loom **une fois par appareil** — la même
 page te guide pas à pas selon ton appareil (iPhone, Android, Windows, Mac), avec un QR code à scanner pour
 le téléphone. Il reste valable même si l'adresse IP du Pi change.
 
@@ -206,7 +206,7 @@ le téléphone. Il reste valable même si l'adresse IP du Pi change.
 - **Clic** sur un titre : lecture. **Clic droit** (ou **appui long** sur mobile) ou bouton **⋯** :
   file d'attente, playlists, modifier les infos, changer la pochette, télécharger, supprimer.
 - **Pochette** : clique sur la grande pochette d'un album pour la changer.
-- **Paroles** : Onde les cherche tout seul en arrière-plan pour toute ta bibliothèque (les titres les plus
+- **Paroles** : Loom les cherche tout seul en arrière-plan pour toute ta bibliothèque (les titres les plus
   écoutés d'abord) et réessaie régulièrement tant qu'elles ne sont pas trouvées. Un fichier `.lrc` du même
   nom que le morceau est utilisé en priorité. Paroles trouvées mais non synchronisées : l'IA les cale
   sur la voix (voir *Paroles synchronisées par IA*).
@@ -233,8 +233,8 @@ le téléphone. Il reste valable même si l'adresse IP du Pi change.
 onde/
 ├── start.sh            ← script tout-en-un (Linux / Raspberry Pi)
 ├── start.bat           ← lancement sur Windows
-├── android/            ← appli Android (sources Java, build.sh) → Onde.apk
-├── build_exe.bat       ← fabrique Onde.exe (recette : onde.spec, point d'entrée : onde_app.py)
+├── android/            ← appli Android (sources Java, build.sh) → Loom.apk
+├── build_exe.bat       ← fabrique Loom.exe (recette : onde.spec, point d'entrée : onde_app.py)
 ├── requirements.txt    ← FastAPI, Uvicorn (uvloop + httptools), Mutagen, Pillow, httpx
 ├── tests/              ← tests automatiques :  pip install -r requirements-dev.txt  puis  python -m pytest
 └── onde/
@@ -257,7 +257,7 @@ onde/
     ├── align.py        ← paroles brutes calées sur la voix (stable-whisper) → .lrc, en arrière-plan
     ├── align_worker.py ← le calage lui-même, dans un processus séparé (mémoire isolée, basse priorité)
     ├── netinfo.py      ← adresses du Pi, détection du point d'accès Wi-Fi
-    ├── hotspot.py      ← QR codes du mode nomade (Wi-Fi + adresse d'Onde)
+    ├── hotspot.py      ← QR codes du mode nomade (Wi-Fi + adresse d'Loom)
     ├── pi_player.py    ← mode enceinte (mpv piloté par socket IPC, état en temps réel via SSE)
     ├── tls.py          ← HTTPS : autorité locale + certificat du serveur (règles Apple), renouvelé seul
     ├── gateway.py      ← porte d'entrée HTTP/HTTPS sur le même port (redirections, certificat en http)
@@ -276,18 +276,18 @@ fichiers dans ton dossier : tu peux les copier ou les sauvegarder comme tu veux.
 
 `./start.sh server` fait tout en une fois, sans rien casser (chaque étape est facultative et peut être relancée) :
 
-- **Démarrage tout seul** à chaque allumage, sans écran, clavier ni session ouverte ; Onde est relancé s'il plante, sans jamais abandonner.
-- **Nom sur le réseau** : si le Pi s'appelle encore `raspberrypi`, il devient `onde` (`http://onde.local:8000`). Pour un autre nom : `ONDE_HOSTNAME=salon` dans `onde.env`. Onde apparaît aussi dans la liste des appareils du réseau (avahi).
-- **SSH activé**, pour l'administrer sans écran, et **pare-feu** (ufw) : le port d'Onde est ouvert seulement si ufw est déjà actif.
+- **Démarrage tout seul** à chaque allumage, sans écran, clavier ni session ouverte ; Loom est relancé s'il plante, sans jamais abandonner.
+- **Nom sur le réseau** : si le Pi s'appelle encore `raspberrypi`, il devient `onde` (`http://onde.local:8000`). Pour un autre nom : `ONDE_HOSTNAME=salon` dans `onde.env`. Loom apparaît aussi dans la liste des appareils du réseau (avahi).
+- **SSH activé**, pour l'administrer sans écran, et **pare-feu** (ufw) : le port d'Loom est ouvert seulement si ufw est déjà actif.
 - **Sauvegarde chaque nuit à 4 h** de la base (playlists, favoris, historique) dans `~/.local/share/onde/backups`, 7 copies gardées, vérifiées. Pour restaurer : `./start.sh stop`, copier une sauvegarde sur `onde.db`, `./start.sh restart`.
-- **Dossier réseau** (`./start.sh server share`, ou `ONDE_SHARE=1`) : Windows `\\onde\Musique`, Mac/Linux `smb://onde.local/Musique`. Sans mot de passe d'Onde, accès libre sur ton Wi-Fi ; avec `ONDE_PASSWORD`, identifiant = ton compte du Pi, mot de passe = celui d'Onde. Les fichiers déposés apparaissent dans Onde en moins de 5 minutes.
+- **Dossier réseau** (`./start.sh server share`, ou `ONDE_SHARE=1`) : Windows `\\onde\Musique`, Mac/Linux `smb://onde.local/Musique`. Sans mot de passe d'Loom, accès libre sur ton Wi-Fi ; avec `ONDE_PASSWORD`, identifiant = ton compte du Pi, mot de passe = celui d'Loom. Les fichiers déposés apparaissent dans Loom en moins de 5 minutes.
 - **Sans bureau** : `./start.sh server headless` libère de la mémoire (le mode plein écran `kiosk` n'est alors plus possible ; `desktop` pour revenir).
 
 `./start.sh server status` vérifie chaque point.
 
 ## Paroles automatiques
 
-Rien à faire : Onde cherche les paroles de toute la bibliothèque en arrière-plan, en commençant par le titre que tu
+Rien à faire : Loom cherche les paroles de toute la bibliothèque en arrière-plan, en commençant par le titre que tu
 lances (et le suivant de la file). Pour chaque titre, dans l'ordre :
 
 1. un fichier `.lrc` à côté du morceau (`Titre.lrc` ou `Titre.mp3.lrc`), puis les paroles des tags (ID3 USLT/SYLT,
@@ -328,18 +328,18 @@ Elle marche aussi à distance (4G/5G). Onglets :
 
 
 
-Beaucoup de titres n'ont sur LRCLIB (ou dans leurs tags) que des paroles **non synchronisées**. Onde peut
+Beaucoup de titres n'ont sur LRCLIB (ou dans leurs tags) que des paroles **non synchronisées**. Loom peut
 les **caler tout seul sur la voix**, ligne par ligne, avec [stable-whisper](https://github.com/jianfch/stable-ts),
 sur le serveur lui-même — sans compte, sans service en ligne.
 
 **Installation** (une fois, ~1 Go, il faut Internet le temps du téléchargement) : *Réglages → Paroles
 synchronisées par IA → Installer*, ou `./start.sh ia`. Le décodage audio passe par `ffmpeg` (celui du
-système, sinon celui fourni par `imageio-ffmpeg`). Non disponible dans Onde.exe (trop lourd à embarquer :
+système, sinon celui fourni par `imageio-ffmpeg`). Non disponible dans Loom.exe (trop lourd à embarquer :
 lance `start.bat` à la place).
 
 **Ensuite, tout est automatique :**
 
-- dès qu'Onde a des paroles brutes pour un titre (LRCLIB, tags, ou collées à la main), il les cale en
+- dès qu'Loom a des paroles brutes pour un titre (LRCLIB, tags, ou collées à la main), il les cale en
   arrière-plan, un titre à la fois, les plus écoutés d'abord ;
 - le texte est découpé ligne par ligne (lignes vides, `[Refrain]`, « Couplet 2 : » retirés) et chaque ligne
   garde sa place grâce à `original_split=True` — le texte n'est jamais regroupé ni entassé en fin de morceau ;
@@ -356,7 +356,7 @@ synchroniser* après avoir collé des paroles. En ligne de commande, pour n'impo
 ```
 
 **Sans jamais gêner la musique** : le calage tourne dans un processus séparé, en basse priorité, en
-laissant un cœur libre. S'il manque de mémoire, seul ce processus s'arrête et Onde le dit clairement
+laissant un cœur libre. S'il manque de mémoire, seul ce processus s'arrête et Loom le dit clairement
 (*Mémoire insuffisante… choisis le modèle « tiny »*) ; un fichier abîmé est signalé (*Fichier audio
 illisible*) et n'est pas réessayé ; un échec passager est réessayé le lendemain (3 fois au plus).
 
@@ -385,57 +385,90 @@ cet appareil) se lit. La recherche et les pages jamais ouvertes demandent le ser
 ## APK : garde toujours la même clé de signature
 
 Android n'installe une mise à jour **que si l'APK est signé par la même clé** que celle déjà installée. `android/build.sh` crée la clé
-`android/build/onde.keystore` la première fois : **sauvegarde ce fichier** (il n'est pas dans le dépôt). Pour que le workflow GitHub « Onde.apk »
+`android/build/onde.keystore` la première fois : **sauvegarde ce fichier** (il n'est pas dans le dépôt). Pour que le workflow GitHub « Loom.apk »
 signe avec ta clé : `base64 -w0 android/build/onde.keystore`, puis colle le résultat dans le secret `ONDE_KEYSTORE_B64` du dépôt
 (Settings → Secrets and variables → Actions). Sans ce secret, chaque build a sa propre clé et ne se met pas à jour par-dessus l'ancien.
 
 ## Accès à distance (4G, autre Wi-Fi)
 
-Onde n'a besoin ni d'ouvrir de port sur ta box ni de nom de domaine : il passe par [Tailscale](https://tailscale.com) (gratuit
-pour un usage perso). `./start.sh remote` installe Tailscale, te fait connecter ton compte, puis publie Onde en **https** avec un vrai
+Loom n'a besoin ni d'ouvrir de port sur ta box ni de nom de domaine : il passe par [Tailscale](https://tailscale.com) (gratuit
+pour un usage perso). `./start.sh remote` installe Tailscale, te fait connecter ton compte, puis publie Loom en **https** avec un vrai
 certificat à l'adresse `https://nom-du-pi.ton-reseau.ts.net`.
 
 - **Privé** (par défaut) : seuls tes appareils où l'appli Tailscale est connectée y accèdent. C'est le plus sûr.
 - **Public** (`./start.sh remote public`) : tout Internet peut atteindre la page de connexion, sans appli sur le téléphone. Un mot
   de passe `ONDE_PASSWORD` d'au moins 8 caractères est obligatoire ; après 8 essais ratés, l'adresse est bloquée 15 minutes.
 - Dans la console Tailscale (*DNS* → HTTPS, et *Access controls* pour Funnel), active les certificats HTTPS ; le script le rappelle.
-- **Sans Tailscale** (`./start.sh remote tunnel`) : un tunnel Cloudflare (`cloudflared`, téléchargé dans le dossier d'Onde, sans compte).
-  Onde ouvre une connexion **sortante** : aucun port à ouvrir sur la box, rien à installer sur le téléphone, adresse
+- **Sans Tailscale** (`./start.sh remote tunnel`) : un tunnel Cloudflare (`cloudflared`, téléchargé dans le dossier d'Loom, sans compte).
+  Loom ouvre une connexion **sortante** : aucun port à ouvrir sur la box, rien à installer sur le téléphone, adresse
   `https://….trycloudflare.com` avec certificat valide. Mot de passe d'au moins 8 caractères obligatoire (comme le mode public) ;
   après 8 essais ratés l'adresse du visiteur est bloquée 15 minutes. **L'adresse change à chaque redémarrage du tunnel** : `./start.sh remote status`
   l'affiche, et l'appli Android la retient toute seule dès que tu t'y connectes depuis la maison. Cloudflare réserve ces tunnels
   sans compte aux usages simples (pas de garantie de disponibilité). Non testé avec un vrai compte ni sur un vrai Pi.
-- `./start.sh remote off` retire le partage. Les Réglages d'Onde affichent l'adresse, et l'appli Android la retient toute seule.
+- `./start.sh remote off` retire le partage. Les Réglages d'Loom affichent l'adresse, et l'appli Android la retient toute seule.
 
 Non testé avec un vrai compte Tailscale ni sur un vrai Pi : le script et les pages ont été vérifiés avec un faux `tailscale`.
+
+## CarPlay : l'API Subsonic (`/rest/…`)
+
+Loom parle aussi le protocole **Subsonic** : n'importe quel client Subsonic peut se connecter à ton serveur, et surtout
+**[Amperfy](https://apps.apple.com/app/amperfy-music/id1530145038)** (App Store, gratuit) apporte la musique d'Loom dans
+**CarPlay** et en écoute hors connexion sur l'iPhone.
+
+1. Dans Amperfy : *Ajouter un serveur* → adresse `http://IP-DU-NAS:30800` (ou l'adresse à distance), ton pseudo et mot de passe Loom.
+2. La bibliothèque s'ouvre : albums, artistes, recherche, playlists, likes, pochettes, lecture en streaming ou téléchargée.
+3. Branche l'iPhone : la musique apparaît dans CarPlay.
+
+Authentification : le pseudo + mot de passe Loom (token md5 + sel, ou mot de passe direct). Chaque profil garde ses propres
+likes et écoutes. Si le mot de passe date d'une version antérieure, réenregistre-le une fois dans *Réglages → Profils* pour que
+la connexion par token marche. En accès libre (aucun mot de passe défini), tout le monde est administrateur.
+
+## Mode jam : plusieurs amis contrôlent la soirée
+
+Le mode soirée s'ouvre aussi **à distance aux amis** : quand ils ouvrent le lien de la soirée connectés avec leur profil Loom,
+ils voient toute la file, peuvent **retirer** un titre, et **tout le monde contrôle la lecture** (lecture/pause, titre suivant,
+précédent) — l'appareil de l'hôte exécute. De 2 à 10 participants, sans pub. Les invités sans compte (QR code) continuent de
+pouvoir seulement ajouter des titres.
+
+## Apparence : Corail nuit
+
+Dans *Réglages → Apparence* : **7 couleurs d'accent** (Corail, Lagon, Lavande, Ambre, Sakura, Océan, Sauge) et le mode
+**sombre** (noir grisé), **clair** (crème) ou **auto** (suit le réglage de l'appareil). Les boutons principaux ont un
+« relief doux » teinté de la couleur choisie. Le choix est gardé sur l'appareil.
+
+## Tunnel sur NAS (Docker)
+
+Sur TrueNAS/Synology avec le `compose.yaml` : `docker compose --profile tunnel up -d` lance un tunnel Cloudflare sortant
+(`onde-tunnel`), **sans ouvrir de port sur ta box** : l'adresse `https://…trycloudflare.com` s'affiche dans `docker logs onde-tunnel`.
+Mets un `ONDE_PASSWORD` (8 caractères au moins) sur le service `onde` avant de l'activer. L'adresse change à chaque recréation du conteneur.
 
 ## iPhone / iPad
 
 Pas d'appli iOS gratuite à distribuer : publier sur l'App Store coûte 99 $/an (compte Apple Developer), et un fichier installé à la
 main avec un identifiant Apple gratuit (AltStore, Sideloadly) expire au bout de 7 jours et demande un Mac ou un PC.
-Le plus simple et gratuit : ouvre Onde dans Safari, *Partager* → *Sur l'écran d'accueil*. Hors de la maison (4G/5G),
+Le plus simple et gratuit : ouvre Loom dans Safari, *Partager* → *Sur l'écran d'accueil*. Hors de la maison (4G/5G),
 fais-le avec l'adresse https de `./start.sh remote` (le QR code est dans *Réglages → Accès à distance*) : en mode privé,
-installe d'abord l'appli Tailscale (gratuite) sur l'iPhone ; en mode public, rien à installer. Onde s'ouvre alors en plein écran
-comme une appli et s'adapte à toutes les tailles d'écran. Limites : pas de notifications Onde (elles demanderaient un service de push, non prévu) et pas de recherche automatique
+installe d'abord l'appli Tailscale (gratuite) sur l'iPhone ; en mode public, rien à installer. Loom s'ouvre alors en plein écran
+comme une appli et s'adapte à toutes les tailles d'écran. Limites : pas de notifications Loom (elles demanderaient un service de push, non prévu) et pas de recherche automatique
 du serveur : tape son adresse une fois, ou utilise l'adresse à distance.
 
 
 ## Rangement automatique des noms
 
-Au démarrage et après chaque scan ou import, Onde :
+Au démarrage et après chaque scan ou import, Loom :
 
 - **raccourcit les titres** (émojis, `[AMV]`, `4K`, `Sub. Español`, `||`… retirés : « MOONLIGHT🌙~ Kali Uchis || [AMV] 4K » → « MOONLIGHT — Kali Uchis »). Seul le nom affiché change, jamais les fichiers. Réglage : *Titres raccourcis*.
-- **retire les morceaux « Slowed » et « Reverb »** (mot entier dans le titre ou le nom du fichier ; mots modifiables dans Réglages → Corbeille automatique). Ils vont dans `corbeille/` (dossier de données d'Onde), récupérables 30 jours ; un morceau récupéré n'est plus retiré. Garde-fou : si plus de la moitié de la bibliothèque est concernée, rien n'est supprimé.
+- **retire les morceaux « Slowed » et « Reverb »** (mot entier dans le titre ou le nom du fichier ; mots modifiables dans Réglages → Corbeille automatique). Ils vont dans `corbeille/` (dossier de données d'Loom), récupérables 30 jours ; un morceau récupéré n'est plus retiré. Garde-fou : si plus de la moitié de la bibliothèque est concernée, rien n'est supprimé.
 - **la recherche** raccourcit aussi ce que tu tapes (« Recherche raccourcie : … »).
 
 ## Windows : outils fournis
 
-`windows/tools/` reçoit `ffmpeg.exe` (conversion, volume, téléchargement par nom), téléchargé tout seul par `start.bat` au 1er lancement s’il manque. `start.bat` et Onde.exe les trouvent tout seuls (avec Onde.exe, copie le dossier `tools` à côté ; `build_exe.bat` le fait). `start.bat ia` installe l'IA des paroles.
+`windows/tools/` reçoit `ffmpeg.exe` (conversion, volume, téléchargement par nom), téléchargé tout seul par `start.bat` au 1er lancement s’il manque. `start.bat` et Loom.exe les trouvent tout seuls (avec Loom.exe, copie le dossier `tools` à côté ; `build_exe.bat` le fait). `start.bat ia` installe l'IA des paroles.
 
 
 ## Playlist de départ
 
-Au premier démarrage, Onde télécharge tout seul, en arrière-plan, la playlist de départ (Hips Don't Lie, Mastu, JOYCA, Dominic Fike, GIMS/SCH, Black M, Sexion d'Assaut…) : le serveur démarre tout de suite, les titres arrivent au fur et à mesure. Déjà présents → sautés ; échec (pas d'Internet) → retenté aux démarrages suivants (3 fois). Réglage *Playlist de départ* (ou `ONDE_STARTER_PACK=0`). Liste : `onde/first_run.py`.
+Au premier démarrage, Loom télécharge tout seul, en arrière-plan, la playlist de départ (Hips Don't Lie, Mastu, JOYCA, Dominic Fike, GIMS/SCH, Black M, Sexion d'Assaut…) : le serveur démarre tout de suite, les titres arrivent au fur et à mesure. Déjà présents → sautés ; échec (pas d'Internet) → retenté aux démarrages suivants (3 fois). Réglage *Playlist de départ* (ou `ONDE_STARTER_PACK=0`). Liste : `onde/first_run.py`.
 
 ## Téléchargement par nom : YouTube + SoundCloud
 
@@ -443,7 +476,7 @@ Un nom tapé (« bigflo et oli - alors alors ») est cherché sur YouTube **et**
 
 ## Réseau faible (4G qui capte mal)
 
-Une requête ratée est retentée, et Onde ne passe en « hors connexion » qu'après plusieurs échecs d'affilée : la musique continue et la page reste affichée. L'appli Android (1.2) réessaie toute seule sans page d'erreur et essaie `100.99.41.84` au premier lancement.
+Une requête ratée est retentée, et Loom ne passe en « hors connexion » qu'après plusieurs échecs d'affilée : la musique continue et la page reste affichée. L'appli Android (1.2) réessaie toute seule sans page d'erreur et essaie `100.99.41.84` au premier lancement.
 
 
 ## Profils
@@ -470,7 +503,7 @@ Réglages → Mon profil → *Choisir un mot de passe* active les profils (pseud
 - **Fondu enchaîné** (3 à 12 s) et **égaliseur 5 bandes** avec préréglages : Réglages → Son sur cet appareil.
 - **Minuterie de sommeil progressive** : le volume baisse doucement pendant les dernières minutes.
 - **Hors connexion automatique** : en Wi-Fi, l'appareil garde tes titres likés et tes dernières écoutes.
-- **Reprise sur un autre appareil** : en ouvrant Onde ailleurs, « Reprendre … là où tu l'as laissé ».
+- **Reprise sur un autre appareil** : en ouvrant Loom ailleurs, « Reprendre … là où tu l'as laissé ».
 - **Mix** : Découvertes de la semaine (renouvelé le lundi), Il y a un an, Mix par artiste, Chill / Énergie / Soirée / Concentration.
 - **Mode soirée** : File d'attente → « Mode soirée » → QR code ; tes potes ajoutent des titres depuis leur téléphone, sans compte.
 - **Doublons** : garde la meilleure version (qualité d'abord), les autres vont à la corbeille ; likes et playlists suivent.
@@ -479,15 +512,15 @@ Réglages → Mon profil → *Choisir un mot de passe* active les profils (pseud
 - **Artistes suivis** : « Suivre » sur la page d'un artiste → ses nouveautés sont téléchargées toutes seules.
 - **Sauvegarde automatique** quotidienne de la base, chiffrée avec une phrase secrète (AES-256) ; restauration en un clic.
   À la main : `python -m onde.backup ouvrir FICHIER.ondebk "phrase"`.
-- **Mise à jour en un clic** : Réglages → Mise à jour → choisis le nouveau zip (start.bat / start.sh ; pas Onde.exe).
-- **Installateur Windows** : `build_installer.bat` (Inno Setup 6) → `dist/Onde-Installation-1.2.0.exe` avec raccourcis,
+- **Mise à jour en un clic** : Réglages → Mise à jour → choisis le nouveau zip (start.bat / start.sh ; pas Loom.exe).
+- **Installateur Windows** : `build_installer.bat` (Inno Setup 6) → `dist/Loom-Installation-1.2.0.exe` avec raccourcis,
   démarrage avec Windows au choix et désinstallation.
 
 ## Comptes dans l'appli Android (1.4)
 
 - Écran de compte de l'appli : **connexion** (pseudo + mot de passe, retenu), **créer mon compte** avec le lien ou le code
   d'invitation, **mot de passe oublié** (si l'envoi de mails est configuré), **changer de serveur**.
-- Le lien d'invitation, ouvert sur un téléphone Android, propose « J'ai l'appli Onde : créer mon compte dans l'appli »
+- Le lien d'invitation, ouvert sur un téléphone Android, propose « J'ai l'appli Loom : créer mon compte dans l'appli »
   (lien `onde://join`) : l'appli s'ouvre directement sur la création du compte, avec la bonne adresse.
 - Réglages → Mon profil → « Se déconnecter » ramène à l'écran de compte de l'appli (pour changer de compte).
 - La session vaut pour l'adresse de la maison et l'adresse à distance ; notifications et lecture en fond suivent le compte.
@@ -506,29 +539,29 @@ chaque profil. (API : `GET /api/wrapped?year=2025`.)
 
 ## Nouveautés 1.3.2
 
-- **Mot de passe oublié sans mail** : Réglages → Profils → bouton « lien » (chaîne) à côté d'un profil. Onde crée un lien valable 24 h, à usage unique (un nouveau lien annule l'ancien). Tu l'envoies au pote : il choisit son mot de passe, ses anciens appareils sont déconnectés. Le journal d'activité garde la trace.
+- **Mot de passe oublié sans mail** : Réglages → Profils → bouton « lien » (chaîne) à côté d'un profil. Loom crée un lien valable 24 h, à usage unique (un nouveau lien annule l'ancien). Tu l'envoies au pote : il choisit son mot de passe, ses anciens appareils sont déconnectés. Le journal d'activité garde la trace.
 - **Son qui coupe** : le lecteur détecte une lecture sans son et se relance seul (1.3.1).
 
 ## Nouveautés 1.3
 
-**Installer Onde sur Windows** : double-clique `Onde-Installation-1.3.4.exe` (à la racine du zip). Installation
+**Installer Loom sur Windows** : double-clique `Loom-Installation-1.3.4.exe` (à la racine du zip). Installation
 guidée, sans droits administrateur : conditions d'utilisation à accepter, choix du dossier, raccourcis (Menu
-Démarrer, Bureau, démarrage avec Windows), puis l'installateur télécharge Python 3.12 (dans le dossier d'Onde
+Démarrer, Bureau, démarrage avec Windows), puis l'installateur télécharge Python 3.12 (dans le dossier d'Loom
 seulement), les modules et ffmpeg. Désinstallation propre depuis « Applications installées » ; tes données
 (bibliothèque, profils, réglages) restent dans ton dossier utilisateur. Windows SmartScreen peut afficher
 « Windows a protégé votre ordinateur » (installateur non signé) : « Informations complémentaires » → « Exécuter quand même ».
 
 **Mise à jour automatique** (Réglages → Mise à jour) : à chaque démarrage puis toutes les 12 h, en arrière-plan.
-Choisis la source : un dépôt GitHub (`pseudo/depot` ; la *release* la plus récente qui contient le zip d'Onde fait foi,
-les releases Onde.exe / Onde.apk sont ignorées ; GitHub fournit l'empreinte SHA-256, vérifiée) ou l'adresse d'un fichier `onde.json`
-(`{"version": "1.3.1", "url": "https://…/onde.zip", "sha256": "…"}`). Le zip contient `android/Onde.apk` :
+Choisis la source : un dépôt GitHub (`pseudo/depot` ; la *release* la plus récente qui contient le zip d'Loom fait foi,
+les releases Loom.exe / Loom.apk sont ignorées ; GitHub fournit l'empreinte SHA-256, vérifiée) ou l'adresse d'un fichier `onde.json`
+(`{"version": "1.3.1", "url": "https://…/onde.zip", "sha256": "…"}`). Le zip contient `android/Loom.apk` :
 le serveur le donne aux téléphones, et l'appli (1.5) propose toute seule sa mise à jour (Android demande
-confirmation ; il faut autoriser « installer des applis inconnues » pour Onde, une fois).
+confirmation ; il faut autoriser « installer des applis inconnues » pour Loom, une fois).
 
 **Sortir une mise à jour depuis GitHub** : augmente `VERSION` dans `onde/config.py` et envoie sur `main`. Le workflow
 « Zip de mise à jour » (`.github/workflows/release-zip.yml`) lance les tests puis publie la release `vX.Y.Z` avec
 `onde-tout.zip` (+ son `.sha256`). Dans Réglages → Mise à jour, mets `Mopidie843/onde` comme source : les
-installations le trouvent, vérifient l'empreinte et se mettent à jour toutes seules (Onde.exe excepté : il se remplace à la main).
+installations le trouvent, vérifient l'empreinte et se mettent à jour toutes seules (Loom.exe excepté : il se remplace à la main).
 
 **Conditions d'utilisation** (`CONDITIONS.txt`, page `/conditions`) : usage privé, rien partager ni revendre,
 chacun responsable de ce qu'il importe, accès coupé en cas d'abus. Acceptées à l'installation, à la création

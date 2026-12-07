@@ -34,7 +34,7 @@ os.environ.update({
 import httpx  # noqa: E402
 import pytest  # noqa: E402
 
-from onde import config, db, net  # noqa: E402
+from loom import config, db, net  # noqa: E402
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -55,7 +55,7 @@ def fresh_db(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "onde.db")
     config.ensure_dirs()
     db.init()
-    from onde import notify  # (le numéro du dernier événement est gardé en mémoire : on le remet à zéro avec la base)
+    from loom import notify  # (le numéro du dernier événement est gardé en mémoire : on le remet à zéro avec la base)
     monkeypatch.setattr(notify, "_loaded", False)
     monkeypatch.setattr(notify, "_last", 0)
     yield db
@@ -91,8 +91,10 @@ def http(monkeypatch):
 def _reset_memory_caches():
     """Remet à zéro les caches mémoire (réglages, catalogue des mixes, accès à distance) : sinon un test
     dépend de ceux qui l'ont précédé."""
-    from onde import discover, remote, settings
+    from loom import covers, discover, net_stream, remote, settings
     settings._cache = None
     discover.invalidate()
     remote._cache.update(at=0.0, value=None)
+    covers._meta_cache.clear()
+    net_stream._cache.clear()
     yield

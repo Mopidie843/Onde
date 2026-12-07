@@ -13,7 +13,7 @@ import httpx
 import pytest
 from PIL import Image
 
-from onde import config, covers, db, library, net, settings, tidy
+from loom import config, covers, db, library, net, settings, tidy
 
 IMG = "https://img.example.com/photo.jpg"
 

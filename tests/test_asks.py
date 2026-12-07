@@ -7,7 +7,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import asks, config, dashboard, db, discover, downloader, main, quota, share, users
+from loom import asks, config, dashboard, db, discover, downloader, main, quota, share, users
 
 
 async def _no_sleep(*a, **k):
@@ -145,7 +145,7 @@ def test_auto_decision_after_delay(app, monkeypatch):
 
 
 def test_ai_uses_lyrics_and_meta(app, monkeypatch):
-    from onde import lyrics
+    from loom import lyrics
     monkeypatch.setattr(downloader, "_lookup_meta", lambda q, p=None: {"artist": "Bigflo & Oli", "title": "Alors alors", "duration": 200})
     monkeypatch.setattr(lyrics, "from_lrclib", lambda *a, **k: {"plain": "alors alors", "synced": None, "instrumental": False})
     v = asks.evaluate("bigflo et oli - alors alors", uid("Ecoute"))

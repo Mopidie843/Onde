@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from onde import asks, clean, db, downloader, quota, users
+from loom import asks, clean, db, downloader, quota, users
 
 
 class _SyncThread:

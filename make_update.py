@@ -1,4 +1,4 @@
-"""Fabrique le zip de mise à jour d'Onde : onde-tout.zip + onde.json (version, adresse, empreinte SHA-256).
+"""Fabrique le zip de mise à jour de Loom : onde-tout.zip + onde.json (version, adresse, empreinte SHA-256).
 
 Usage (après avoir commité ton code) :   python make_update.py
 Puis :   git add onde-tout.zip onde.json && git commit -m "Zip de mise à jour" && git push
@@ -25,7 +25,11 @@ def git(*args: str) -> str:
 def main() -> None:
     if git("status", "--porcelain", "--untracked-files=no"):
         print("Des changements ne sont pas commités : le zip contient le dernier commit seulement.", file=sys.stderr)
-    version = re.search(r'^VERSION\s*=\s*"([^"]+)"', (ROOT / "onde" / "config.py").read_text(encoding="utf-8"), re.M).group(1)
+    version = re.search(r'^VERSION\s*=\s*"([^"]+)"', (ROOT / "loom" / "config.py").read_text(encoding="utf-8"), re.M).group(1)
+    # le timbre de compat onde/config.py doit coller à la version (les vieux updaters le lisent)
+    stamp = re.search(r'^VERSION\s*=\s*"([^"]+)"', (ROOT / "onde" / "config.py").read_text(encoding="utf-8"), re.M)
+    if not stamp or stamp.group(1) != version:
+        raise SystemExit(f"onde/config.py (timbre) indique {stamp.group(1) if stamp else '?'!r} au lieu de {version!r} : aligne-le avant de builder.")
     branch = git("rev-parse", "--abbrev-ref", "HEAD")
     zip_path = ROOT / "onde-tout.zip"
     git("archive", "--format=zip", "--prefix=onde/", "-o", str(zip_path), "HEAD")  # (dossier « onde/ » à la racine, comme l'attend la mise à jour)

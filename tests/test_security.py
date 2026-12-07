@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from onde import config, db, gateway, jam, main, remote, settings, users, web
+from loom import config, db, gateway, jam, main, remote, settings, users, web
 
 
 async def _no_sleep(*a, **k):

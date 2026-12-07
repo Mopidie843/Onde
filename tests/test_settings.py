@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import main, settings
+from loom import main, settings
 
 
 @pytest.fixture

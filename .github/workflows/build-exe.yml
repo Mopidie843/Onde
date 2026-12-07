@@ -1,7 +1,7 @@
-# Fabrique Onde.exe automatiquement sur GitHub (Windows), après les tests : à chaque envoi de fichiers
-# sur le dépôt (ou à la main : onglet « Actions » → « Onde.exe » → Run workflow).
+# Fabrique Loom.exe automatiquement sur GitHub (Windows), après les tests : à chaque envoi de fichiers
+# sur le dépôt (ou à la main : onglet « Actions » → « Loom.exe » → Run workflow).
 # Le résultat est téléchargeable sur la page « Releases » du dépôt (colonne de droite).
-name: Onde.exe
+name: Loom.exe
 
 on:
   workflow_dispatch:
@@ -26,30 +26,30 @@ jobs:
       - name: Tests
         run: python -m pytest -q
       - name: Fabrication
-        run: python -m PyInstaller --noconfirm --clean onde.spec
-      - name: Vérification (Onde.exe démarre et répond)
+        run: python -m PyInstaller --noconfirm --clean loom.spec
+      - name: Vérification (Loom.exe démarre et répond)
         shell: pwsh
         run: |
-          $env:ONDE_NO_BROWSER = "1"; $env:ONDE_PORT = "8799"; $env:ONDE_DATA_DIR = "$env:RUNNER_TEMP\onde-data"
+          $env:LOOM_NO_BROWSER = "1"; $env:LOOM_PORT = "8799"; $env:LOOM_DATA_DIR = "$env:RUNNER_TEMP\onde-data"
           $env:ONDE_MUSIC_DIR = "$env:RUNNER_TEMP\music"; New-Item -ItemType Directory -Force $env:ONDE_MUSIC_DIR | Out-Null
-          $p = Start-Process -FilePath dist\Onde.exe -PassThru -NoNewWindow
+          $p = Start-Process -FilePath dist\Loom.exe -PassThru -NoNewWindow
           $ok = $false
           for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
             Start-Sleep -Seconds 1
             try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8799/api/info; $ok = $r.StatusCode -eq 200 } catch {}
           }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          Get-Process Onde -ErrorAction SilentlyContinue | Stop-Process -Force
-          if (-not $ok) { throw "Onde.exe ne répond pas" }
+          Get-Process Loom -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw "Loom.exe ne répond pas" }
       - uses: actions/upload-artifact@v4
         with:
-          name: Onde-windows
-          path: dist/Onde.exe
-      - name: Publier Onde.exe (page Releases)
+          name: Loom-windows
+          path: dist/Loom.exe
+      - name: Publier Loom.exe (page Releases)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "onde-${{ github.run_number }}" dist/Onde.exe \
-            --title "Onde.exe (version ${{ github.run_number }})" \
-            --notes "Double-clique sur Onde.exe : Onde démarre, sans fenêtre noire, avec une icône près de l'horloge. Windows peut demander d'autoriser le réseau privé : accepte, c'est ce qui permet au téléphone de se connecter."
+          gh release create "loom-${{ github.run_number }}" dist/Loom.exe \
+            --title "Loom.exe (version ${{ github.run_number }})" \
+            --notes "Double-clique sur Loom.exe : Loom démarre, sans fenêtre noire, avec une icône près de l'horloge. Windows peut demander d'autoriser le réseau privé : accepte, c'est ce qui permet au téléphone de se connecter."

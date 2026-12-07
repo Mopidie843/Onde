@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-#  Onde — ta musique en Wi-Fi, sur ton Raspberry Pi.   Script tout-en-un.
+#  Loom — ta musique en Wi-Fi, sur ton Raspberry Pi.   Script tout-en-un.
 #
-#   ./start.sh              installe tout (1re fois) puis lance Onde
+#   ./start.sh              installe tout (1re fois) puis lance Loom
 #   ./start.sh service      démarrage automatique à chaque allumage du Pi  ← conseillé
-#   ./start.sh open         lance Onde en arrière-plan et ouvre le navigateur
-#   ./start.sh kiosk        Onde en plein écran sur l'écran du Pi
+#   ./start.sh open         lance Loom en arrière-plan et ouvre le navigateur
+#   ./start.sh kiosk        Loom en plein écran sur l'écran du Pi
 #   ./start.sh server       le Pi devient un serveur : démarrage seul, onde.local, sauvegardes   [share | headless | status]
-#   ./start.sh remote       Onde accessible depuis Internet / la 4G (Tailscale)   [private | public | tunnel | status | off]
+#   ./start.sh remote       Loom accessible depuis Internet / la 4G (Tailscale)   [private | public | tunnel | status | off]
 #   ./start.sh ia           paroles synchronisées par IA (calage sur la voix, ~1 Go à télécharger)
 #   ./start.sh hotspot      le Pi diffuse son propre Wi-Fi (voiture, sans box)   [auto = mode voiture | off | status]
 #   ./start.sh restart | stop | status | logs | update | uninstall
@@ -21,8 +21,9 @@ PY="$VENV/bin/python"
 ENV_FILE="$DIR/onde.env"
 UNIT_DIR="$HOME/.config/systemd/user"
 UNIT="$UNIT_DIR/onde.service"
-LOG_DIR="$HOME/.local/share/onde"
-LOG="$LOG_DIR/onde.log"
+LOG_DIR="$HOME/.local/share/loom"
+if [ ! -d "$LOG_DIR" ] && [ -d "$HOME/.local/share/onde" ]; then LOG_DIR="$HOME/.local/share/onde"; fi
+LOG="$LOG_DIR/loom.log"
 USER="${USER:-$(id -un)}"
 
 if [ -t 1 ]; then B=$'\e[1m'; G=$'\e[32m'; C=$'\e[36m'; Y=$'\e[33m'; R=$'\e[31m'; N=$'\e[0m'; else B=; G=; C=; Y=; R=; N=; fi
@@ -50,7 +51,7 @@ install_system() {
     say "Installation des paquets système : ${B}${pkgs[*]}${N} (ton mot de passe peut être demandé)"
     as_root apt-get update -qq || true
     as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${pkgs[@]}" \
-      || warn "Impossible d'installer ${pkgs[*]} — Onde fonctionnera sans (mode enceinte désactivé si mpv manque, conversion/téléchargement par nom désactivés si ffmpeg manque)."
+      || warn "Impossible d'installer ${pkgs[*]} — Loom fonctionnera sans (mode enceinte désactivé si mpv manque, conversion/téléchargement par nom désactivés si ffmpeg manque)."
   fi
 }
 
@@ -77,7 +78,7 @@ write_env() {
   local music="$HOME/Music"
   [ -d "$HOME/Musique" ] && music="$HOME/Musique"
   cat > "$ENV_FILE.tmp" <<EOF
-# ─── Configuration d'Onde ───  après une modification :  ./start.sh restart
+# ─── Configuration de Loom ───  après une modification :  ./start.sh restart
 
 # Dossier de ta musique (les imports y sont rangés par Artiste/Album)
 ONDE_MUSIC_DIR=$music
@@ -109,7 +110,7 @@ ONDE_MAX_UPLOAD_MB=1024
 
 # Point d'accès Wi-Fi du mode nomade (./start.sh hotspot) : nom du réseau, mot de passe
 # (8 à 63 caractères simples), interface Wi-Fi du Pi
-#ONDE_HOTSPOT_SSID=Onde-Music
+#ONDE_HOTSPOT_SSID=Loom-Music
 #ONDE_HOTSPOT_PASSWORD=ondemusic
 #ONDE_HOTSPOT_IFNAME=wlan0
 
@@ -133,7 +134,7 @@ desktop_shortcut() {
   cat > "$file" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Onde
+Name=Loom
 Comment=Ta musique en Wi-Fi
 Exec=bash "$DIR/start.sh" open
 Icon=$DIR/onde/static/icons/icon-512.png
@@ -142,10 +143,10 @@ Categories=AudioVideo;Audio;Player;
 EOF
   chmod +x "$file"
   for desk in "$HOME/Desktop" "$HOME/Bureau"; do
-    if [ -d "$desk" ] && [ ! -f "$desk/Onde.desktop" ]; then
-      cp "$file" "$desk/Onde.desktop"; chmod +x "$desk/Onde.desktop"
-      command -v gio >/dev/null && gio set "$desk/Onde.desktop" metadata::trusted true 2>/dev/null || true
-      ok "Icône « Onde » ajoutée sur le bureau"
+    if [ -d "$desk" ] && [ ! -f "$desk/Loom.desktop" ]; then
+      cp "$file" "$desk/Loom.desktop"; chmod +x "$desk/Loom.desktop"
+      command -v gio >/dev/null && gio set "$desk/Loom.desktop" metadata::trusted true 2>/dev/null || true
+      ok "Icône « Loom » ajoutée sur le bureau"
     fi
   done
 }
@@ -165,7 +166,7 @@ import sys, urllib.error, urllib.request
 try:
     urllib.request.urlopen(f"http://127.0.0.1:{sys.argv[1]}/api/info", timeout=2)
 except urllib.error.HTTPError:
-    pass  # 401 quand un mot de passe est défini : Onde répond, il tourne bien
+    pass  # 401 quand un mot de passe est défini : Loom répond, il tourne bien
 EOF
 }
 service_installed() { [ -f "$UNIT" ]; }
@@ -173,7 +174,7 @@ service_active() { systemctl --user is-active --quiet onde 2>/dev/null; }
 
 urls() {
   local p; p="$(port)"
-  printf '\n  %s♪  Onde est prêt !%s  Sur ton téléphone ou ton PC (même Wi-Fi), ouvre :\n' "$B" "$N"
+  printf '\n  %s♪  Loom est prêt !%s  Sur ton téléphone ou ton PC (même Wi-Fi), ouvre :\n' "$B" "$N"
   for ip in $(hostname -I 2>/dev/null); do
     case "$ip" in *:*) ;; *) printf '       %shttp://%s:%s%s\n' "$G" "$ip" "$p" "$N" ;; esac
   done
@@ -190,12 +191,12 @@ start_background() {
   if service_installed; then
     systemctl --user start onde
   else
-    say "Démarrage d'Onde en arrière-plan (journal : $LOG)"
+    say "Démarrage de Loom en arrière-plan (journal : $LOG)"
     # le journal ne grossit pas sans fin (carte SD) : au-delà de 5 Mo, on repart d'un fichier neuf
     if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 5242880 ]; then mv -f "$LOG" "$LOG.1"; fi
-    nohup "$PY" -m onde >> "$LOG" 2>&1 &
+    nohup "$PY" -m loom >> "$LOG" 2>&1 &
   fi
-  wait_up || die "Onde ne répond pas — regarde le journal : ./start.sh logs"
+  wait_up || die "Loom ne répond pas — regarde le journal : ./start.sh logs"
 }
 
 browser() {
@@ -220,7 +221,7 @@ install_service() {
   mkdir -p "$UNIT_DIR"
   cat > "$UNIT" <<EOF
 [Unit]
-Description=Onde — serveur musical local
+Description=Loom — serveur musical local
 After=network-online.target sound.target pipewire.service
 Wants=network-online.target
 StartLimitIntervalSec=0
@@ -246,18 +247,18 @@ EOF
     as_root loginctl enable-linger "$USER" || warn "Active le démarrage sans session : sudo loginctl enable-linger $USER"
   fi
   wait_up || warn "Le service met du temps à démarrer : ./start.sh logs"
-  ok "Onde démarrera automatiquement à chaque allumage du Pi"
+  ok "Loom démarrera automatiquement à chaque allumage du Pi"
 }
 
 # ------------------------------------------------------------------ point d'accès Wi-Fi (mode nomade)
-# Le Pi diffuse son propre Wi-Fi : Onde marche en voiture, en vacances, sans box Internet.
-# Profil NetworkManager dédié « Onde-Hotspot » (le profil générique « Hotspot » n'est pas touché) :
+# Le Pi diffuse son propre Wi-Fi : Loom marche en voiture, en vacances, sans box Internet.
+# Profil NetworkManager dédié « Loom-Hotspot » (le profil générique « Hotspot » n'est pas touché) :
 #   - adresse fixe 10.42.0.1 : l'adresse à ouvrir est connue d'avance, même pour les QR codes ;
 #   - WPA2 seul, sans PMF : la puce Wi-Fi des Raspberry Pi gère mal le PMF en point d'accès, ce
 #     qui empêche souvent les iPhone de s'y connecter ;
 #   - 2,4 GHz : le plus compatible (vieux téléphones, autoradios) ;
 #   - priorité -100 : en mode « auto », il ne passe qu'après tous tes réseaux Wi-Fi connus.
-HOTSPOT_CON="Onde-Hotspot"
+HOTSPOT_CON="Loom-Hotspot"
 HOTSPOT_IP="10.42.0.1"
 NM_SUDO=0
 SUDO_N=""; [ -t 0 ] || SUDO_N="-n"  # sans terminal (minuterie) : sudo ne doit jamais attendre un mot de passe
@@ -296,7 +297,7 @@ nm_has() { LC_ALL=C nmcli -t -f NAME connection show ${2:+--active} 2>/dev/null 
 
 hotspot_settings() {
   HS_IF="$(envval ONDE_HOTSPOT_IFNAME wlan0)"
-  HS_SSID="$(envval ONDE_HOTSPOT_SSID Onde-Music)"
+  HS_SSID="$(envval ONDE_HOTSPOT_SSID Loom-Music)"
   HS_PASS="$(envval ONDE_HOTSPOT_PASSWORD ondemusic)"
 }
 
@@ -409,7 +410,7 @@ hotspot_timer_install() {  # vérifie toutes les 5 min : retour au Wi-Fi habitue
   mkdir -p "$UNIT_DIR"
   cat > "$HS_TIMER_SVC" <<EOF
 [Unit]
-Description=Onde — point d'accès Wi-Fi automatique (mode voiture)
+Description=Loom — point d'accès Wi-Fi automatique (mode voiture)
 
 [Service]
 Type=oneshot
@@ -417,7 +418,7 @@ ExecStart=/bin/bash "$DIR/start.sh" hotspot check
 EOF
   cat > "$HS_TIMER" <<EOF
 [Unit]
-Description=Onde — point d'accès Wi-Fi automatique (mode voiture)
+Description=Loom — point d'accès Wi-Fi automatique (mode voiture)
 
 [Timer]
 OnBootSec=2min
@@ -507,7 +508,7 @@ hotspot_off() {
   hotspot_timer_remove
   rm -f "$HS_STATE"
   if ! nm_has "$HOTSPOT_CON"; then
-    ok "Le point d'accès d'Onde n'est pas configuré : rien à faire."
+    ok "Le point d'accès de Loom n'est pas configuré : rien à faire."
     return 0
   fi
   if nm_has "$HOTSPOT_CON" active && ssh_via "$HS_IF"; then
@@ -524,7 +525,7 @@ hotspot_status() {
   command -v nmcli >/dev/null 2>&1 || die "NetworkManager (nmcli) est introuvable."
   hotspot_settings
   if ! nm_has "$HOTSPOT_CON"; then
-    say "Point d'accès d'Onde : pas configuré (./start.sh hotspot pour l'allumer)."
+    say "Point d'accès de Loom : pas configuré (./start.sh hotspot pour l'allumer)."
     return 0
   fi
   local auto
@@ -532,7 +533,7 @@ hotspot_status() {
   if nm_has "$HOTSPOT_CON" active; then
     ok "Point d'accès « $HS_SSID » allumé."
     [ "$auto" = yes ] && say "Mode automatique : activé."
-    running || warn "Onde n'est pas lancé : ./start.sh open"
+    running || warn "Loom n'est pas lancé : ./start.sh open"
     hotspot_message "$(hotspot_ip)"
   else
     say "Point d'accès « $HS_SSID » configuré, mais éteint."
@@ -545,8 +546,8 @@ hotspot_setup() {
   if [ ! -x "$PY" ]; then setup; return; fi  # 1re installation : il faut Internet, comme d'habitude
   write_env
   mkdir -p "$LOG_DIR"
-  # Onde mis à jour mais pas d'Internet (en voiture…) : on démarre avec les dépendances déjà là
-  install_python || warn "Dépendances non mises à jour (pas d'Internet ?) : Onde démarre avec celles déjà installées."
+  # Loom mis à jour mais pas d'Internet (en voiture…) : on démarre avec les dépendances déjà là
+  install_python || warn "Dépendances non mises à jour (pas d'Internet ?) : Loom démarre avec celles déjà installées."
 }
 
 # ------------------------------------------------------------------ mode serveur
@@ -556,8 +557,8 @@ hotspot_setup() {
 ETC="${ONDE_ETC:-/etc}"          # (surchargeable pour les tests)
 BK_TIMER="$UNIT_DIR/onde-backup.timer"
 BK_SVC="$UNIT_DIR/onde-backup.service"
-SMB_BEGIN="# >>> Onde >>>"
-SMB_END="# <<< Onde <<<"
+SMB_BEGIN="# >>> Loom >>>"
+SMB_END="# <<< Loom <<<"
 
 have() { command -v "$1" >/dev/null 2>&1 || [ -x "/usr/sbin/$1" ]; }
 write_root() {  # write_root FICHIER [MODE] : le contenu arrive sur l'entrée standard
@@ -590,13 +591,13 @@ server_hostname() {  # nom du Pi sur le réseau : onde.local (seulement si c'est
   ok "Le Pi s'appelle maintenant ${B}$want${N} → http://$want.local:$(port)"
 }
 
-server_announce() {  # avahi : « nom.local » fonctionne, et Onde apparaît dans la liste des appareils du réseau
+server_announce() {  # avahi : « nom.local » fonctionne, et Loom apparaît dans la liste des appareils du réseau
   apt_need avahi-daemon avahi-daemon || return 0
   write_root "$ETC/avahi/services/onde.service" <<EOF
 <?xml version="1.0" standalone='no'?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
 <service-group>
-  <name replace-wildcards="yes">Onde sur %h</name>
+  <name replace-wildcards="yes">Loom sur %h</name>
   <service>
     <type>_http._tcp</type>
     <port>$(port)</port>
@@ -647,7 +648,7 @@ server_backup_timer() {  # chaque nuit vers 4 h (ou au prochain allumage si le P
   mkdir -p "$UNIT_DIR"
   cat > "$BK_SVC" <<EOF
 [Unit]
-Description=Onde — sauvegarde de la base
+Description=Loom — sauvegarde de la base
 
 [Service]
 Type=oneshot
@@ -655,7 +656,7 @@ ExecStart=/bin/bash "$DIR/start.sh" backup
 EOF
   cat > "$BK_TIMER" <<EOF
 [Unit]
-Description=Onde — sauvegarde quotidienne
+Description=Loom — sauvegarde quotidienne
 
 [Timer]
 OnCalendar=*-*-* 04:00:00
@@ -669,7 +670,7 @@ EOF
     || warn "Sauvegarde automatique non activée (systemctl --user enable --now onde-backup.timer)."
 }
 
-smb_strip() {  # smb_strip FICHIER : le fichier sans le bloc d'Onde
+smb_strip() {  # smb_strip FICHIER : le fichier sans le bloc de Loom
   awk -v b="$SMB_BEGIN" -v e="$SMB_END" '$0==b{skip=1} !skip{print} $0==e{skip=0}' "$1"
 }
 
@@ -680,7 +681,7 @@ server_share_on() {  # dossier réseau « Musique » (Windows : \\onde\Musique ;
   conf="$ETC/samba/smb.conf"; pass="$(envval ONDE_PASSWORD "")"
   tmp="$(mktemp)"
   { [ -f "$conf" ] && smb_strip "$conf" || printf '[global]\n   map to guest = Bad User\n'
-    printf '%s\n[Musique]\n   comment = Musique d'"'"'Onde\n   path = %s\n   browseable = yes\n   read only = no\n   create mask = 0664\n   directory mask = 0775\n   force user = %s\n' "$SMB_BEGIN" "$music" "$USER"
+    printf '%s\n[Musique]\n   comment = Musique d'"'"'Loom\n   path = %s\n   browseable = yes\n   read only = no\n   create mask = 0664\n   directory mask = 0775\n   force user = %s\n' "$SMB_BEGIN" "$music" "$USER"
     if [ -n "$pass" ]; then printf '   guest ok = no\n   valid users = %s\n' "$USER"; else printf '   guest ok = yes\n'; fi
     printf '%s\n' "$SMB_END"
   } > "$tmp"
@@ -689,7 +690,7 @@ server_share_on() {  # dossier réseau « Musique » (Windows : \\onde\Musique ;
   fi
   as_root mkdir -p "$(dirname "$conf")"
   as_root install -m 644 "$tmp" "$conf"; rm -f "$tmp"
-  if [ -n "$pass" ]; then  # même mot de passe qu'Onde, pour ne pas ouvrir une porte dérobée
+  if [ -n "$pass" ]; then  # même mot de passe qu'Loom, pour ne pas ouvrir une porte dérobée
     printf '%s\n%s\n' "$pass" "$pass" | as_root smbpasswd -a -s "$USER" >/dev/null 2>&1 \
       || warn "Mot de passe Samba non défini : sudo smbpasswd -a $USER"
   fi
@@ -697,8 +698,8 @@ server_share_on() {  # dossier réseau « Musique » (Windows : \\onde\Musique ;
   as_root systemctl restart smbd >/dev/null 2>&1 || true
   as_root ufw allow Samba >/dev/null 2>&1 || true
   ok "Dossier réseau ${B}Musique${N} : \\\\$(hostname)\\Musique   (Mac/Linux : smb://$(hostname).local/Musique)"
-  if [ -n "$pass" ]; then say "   identifiant : $USER   mot de passe : celui d'Onde"; else say "   sans mot de passe (comme Onde) — mets ONDE_PASSWORD pour le protéger"; fi
-  say "   Les fichiers déposés apparaissent dans Onde en moins de 5 minutes."
+  if [ -n "$pass" ]; then say "   identifiant : $USER   mot de passe : celui de Loom"; else say "   sans mot de passe (comme Loom) — mets ONDE_PASSWORD pour le protéger"; fi
+  say "   Les fichiers déposés apparaissent dans Loom en moins de 5 minutes."
 }
 
 server_share_off() {
@@ -711,7 +712,7 @@ server_share_off() {
 }
 
 server_setup() {
-  say "Le Pi devient un serveur Onde…"
+  say "Le Pi devient un serveur Loom…"
   setup
   install_service
   server_hostname
@@ -728,7 +729,7 @@ server_setup() {
 
 server_status() {
   local t='non' b='non' h; h="$(hostname)"; BACKUP_DIR="$(envval ONDE_DATA_DIR "$LOG_DIR")/backups"
-  running && ok "Onde répond sur le port $(port)" || warn "Onde ne répond pas (./start.sh logs)"
+  running && ok "Loom répond sur le port $(port)" || warn "Loom ne répond pas (./start.sh logs)"
   service_installed && { systemctl --user is-enabled --quiet onde 2>/dev/null && ok "Démarrage automatique : oui" || warn "Service installé mais pas activé"; } \
     || warn "Démarrage automatique : non  (./start.sh server)"
   loginctl show-user "$USER" 2>/dev/null | grep -q 'Linger=yes' && ok "Démarre sans ouvrir de session : oui" || warn "Démarrage sans session : non"
@@ -743,9 +744,9 @@ server_status() {
 
 # ------------------------------------------------------------------ accès depuis Internet (Tailscale)
 # Aucun port à ouvrir sur la box. Deux modes :
-#   privé   seuls tes appareils (appli Tailscale, même compte) joignent Onde — le plus sûr ;
+#   privé   seuls tes appareils (appli Tailscale, même compte) joignent Loom — le plus sûr ;
 #   public  (Funnel) toute personne qui connaît l'adresse voit la page de connexion — sans appli sur le
-#           téléphone ; le mot de passe d'Onde (8 caractères au moins) est alors obligatoire.
+#           téléphone ; le mot de passe de Loom (8 caractères au moins) est alors obligatoire.
 remote_install() {
   have tailscale && return 0
   apt_need curl curl || die "curl est nécessaire pour installer Tailscale."
@@ -761,7 +762,7 @@ remote_up() {
   as_root tailscale set --operator="$USER" >/dev/null 2>&1 || true  # ensuite, plus besoin de sudo pour consulter l'état
 }
 
-remote_target() {  # adresse locale d'Onde que Tailscale doit relayer
+remote_target() {  # adresse locale de Loom que Tailscale doit relayer
   case "$(envval ONDE_HTTPS 0)" in 1|yes|true|on) printf 'https+insecure://127.0.0.1:%s' "$(port)" ;; *) printf 'http://127.0.0.1:%s' "$(port)" ;; esac
 }
 
@@ -769,11 +770,11 @@ remote_setup() {  # remote_setup private|public
   local mode="$1" pass; pass="$(envval ONDE_PASSWORD "")"
   if [ "$mode" = public ]; then
     if [ "${#pass}" -lt 8 ]; then
-      die "Mode public : un mot de passe d'au moins 8 caractères est obligatoire. Mets ONDE_PASSWORD=... dans onde.env (ou dans les Réglages d'Onde), puis ./start.sh restart et relance cette commande."
+      die "Mode public : un mot de passe d'au moins 8 caractères est obligatoire. Mets ONDE_PASSWORD=... dans onde.env (ou dans les Réglages de Loom), puis ./start.sh restart et relance cette commande."
     fi
     warn "Mode public : toute personne qui connaît l'adresse peut atteindre la page de connexion. Choisis un mot de passe long et unique."
   elif [ -z "$pass" ]; then
-    warn "Aucun mot de passe sur Onde : tout appareil de ton compte Tailscale y accède librement. Conseillé : en mettre un (Réglages)."
+    warn "Aucun mot de passe sur Loom : tout appareil de ton compte Tailscale y accède librement. Conseillé : en mettre un (Réglages)."
   fi
   remote_install
   remote_up
@@ -788,14 +789,14 @@ remote_setup() {  # remote_setup private|public
   if [ "$mode" = private ]; then
     say "Sur ton téléphone : installe l'appli ${B}Tailscale${N}, connecte-toi au même compte, puis ouvre l'adresse ci-dessus."
   else
-    say "Ouvre cette adresse depuis n'importe où (4G, autre Wi-Fi) : elle demande le mot de passe d'Onde."
+    say "Ouvre cette adresse depuis n'importe où (4G, autre Wi-Fi) : elle demande le mot de passe de Loom."
   fi
-  say "Dans l'appli Onde (Android), l'adresse à distance est retenue toute seule dès que tu t'y connectes une fois depuis la maison."
+  say "Dans l'appli Loom (Android), l'adresse à distance est retenue toute seule dès que tu t'y connectes une fois depuis la maison."
 }
 
 # ── Sans Tailscale : tunnel Cloudflare (cloudflared). Connexion SORTANTE seulement : aucun port à ouvrir sur la
-#    box, rien à installer sur le téléphone (juste l'appli Onde ou le navigateur). Adresse https://….trycloudflare.com
-#    (certificat valide, trafic chiffré) qui change quand le tunnel redémarre ; Onde la retient tout seul.
+#    box, rien à installer sur le téléphone (juste l'appli Loom ou le navigateur). Adresse https://….trycloudflare.com
+#    (certificat valide, trafic chiffré) qui change quand le tunnel redémarre ; Loom la retient tout seul.
 #    Comme « public » : mot de passe d'au moins 8 caractères obligatoire.
 TUNNEL_UNIT="$UNIT_DIR/onde-tunnel.service"
 TUNNEL_BIN="$DIR/cloudflared"
@@ -814,7 +815,7 @@ tunnel_install() {
 tunnel_setup() {
   local pass data log target n url; pass="$(envval ONDE_PASSWORD "")"; data="$(envval ONDE_DATA_DIR "$LOG_DIR")"; log="$data/tunnel.log"
   if [ "${#pass}" -lt 8 ]; then
-    die "Tunnel : un mot de passe d'au moins 8 caractères est obligatoire (Internet entier peut atteindre la page de connexion). Mets ONDE_PASSWORD=... dans onde.env (ou dans les Réglages d'Onde), puis ./start.sh restart et relance cette commande."
+    die "Tunnel : un mot de passe d'au moins 8 caractères est obligatoire (Internet entier peut atteindre la page de connexion). Mets ONDE_PASSWORD=... dans onde.env (ou dans les Réglages de Loom), puis ./start.sh restart et relance cette commande."
   fi
   warn "Toute personne qui connaît l'adresse peut atteindre la page de connexion. Choisis un mot de passe long et unique."
   tunnel_install
@@ -822,7 +823,7 @@ tunnel_setup() {
   case "$(envval ONDE_HTTPS 0)" in 1|yes|true|on) target="https://127.0.0.1:$(port) --no-tls-verify" ;; *) target="http://127.0.0.1:$(port)" ;; esac
   cat > "$TUNNEL_UNIT" <<UNITEOF
 [Unit]
-Description=Onde : tunnel Cloudflare (accès à distance)
+Description=Loom : tunnel Cloudflare (accès à distance)
 After=network-online.target
 
 [Service]
@@ -843,8 +844,8 @@ UNITEOF
     sleep 1
   done
   [ -n "$url" ] || die "Pas d'adresse reçue après 30 s (journal : $log)."
-  ok "Onde est joignable depuis n'importe où : $url"
-  say "Elle demande le mot de passe d'Onde. L'adresse change si le tunnel redémarre : ${B}./start.sh remote status${N} l'affiche, et l'appli Android la retient toute seule dès que tu t'y connectes depuis la maison."
+  ok "Loom est joignable depuis n'importe où : $url"
+  say "Elle demande le mot de passe de Loom. L'adresse change si le tunnel redémarre : ${B}./start.sh remote status${N} l'affiche, et l'appli Android la retient toute seule dès que tu t'y connectes depuis la maison."
 }
 
 tunnel_off() {
@@ -853,7 +854,7 @@ tunnel_off() {
 }
 
 remote_status() {
-  if [ -x "$PY" ]; then "$PY" -m onde.remote || true; else warn "Onde n'est pas encore installé : ./start.sh"; fi
+  if [ -x "$PY" ]; then "$PY" -m onde.remote || true; else warn "Loom n'est pas encore installé : ./start.sh"; fi
 }
 
 remote_off() {
@@ -870,7 +871,7 @@ case "$cmd" in
   run|start)
     setup
     if running; then
-      ok "Onde tourne déjà$(service_active && echo ' (service)')."
+      ok "Loom tourne déjà$(service_active && echo ' (service)')."
       urls
       exit 0
     fi
@@ -893,9 +894,9 @@ case "$cmd" in
     browser kiosk
     if [ "${2:-}" = "--boot" ]; then
       mkdir -p "$HOME/.config/autostart"
-      sed -e 's/^Name=Onde$/Name=Onde (plein écran)/' -e "s|start.sh\" open|start.sh\" kiosk|" \
+      sed -e 's/^Name=Loom$/Name=Loom (plein écran)/' -e "s|start.sh\" open|start.sh\" kiosk|" \
         "$HOME/.local/share/applications/onde.desktop" > "$HOME/.config/autostart/onde-kiosk.desktop"
-      ok "Onde s'ouvrira en plein écran à chaque démarrage du bureau"
+      ok "Loom s'ouvrira en plein écran à chaque démarrage du bureau"
     fi
     ;;
   hotspot|ap)
@@ -913,7 +914,7 @@ case "$cmd" in
       on|start)  server_setup ;;
       share)     setup; server_share_on ;;
       unshare)   server_share_off ;;
-      headless)  as_root systemctl set-default multi-user.target && ok "Le Pi démarrera sans bureau (après redémarrage). Onde n'en a pas besoin." ;;
+      headless)  as_root systemctl set-default multi-user.target && ok "Le Pi démarrera sans bureau (après redémarrage). Loom n'en a pas besoin." ;;
       desktop)   as_root systemctl set-default graphical.target && ok "Le Pi démarrera avec le bureau (après redémarrage)." ;;
       status)    server_status ;;
       *) die "Usage : ./start.sh server [on|share|unshare|headless|desktop|status]" ;;
@@ -935,7 +936,7 @@ case "$cmd" in
   ia|ai|align)
     setup
     "$PY" -m onde.align install
-    if service_active; then systemctl --user restart onde && ok "Onde redémarré"; fi
+    if service_active; then systemctl --user restart onde && ok "Loom redémarré"; fi
     ;;
   restart)
     if service_active; then
@@ -945,15 +946,15 @@ case "$cmd" in
       for _ in $(seq 1 20); do running || break; sleep 0.3; done
       start_background
     fi
-    wait_up && ok "Onde a redémarré" && urls
+    wait_up && ok "Loom a redémarré" && urls
     ;;
   stop)
     if service_active; then systemctl --user stop onde; fi
     pkill -f "^$VENV/bin/python -m onde$" 2>/dev/null || true
-    ok "Onde est arrêté"
+    ok "Loom est arrêté"
     ;;
   status)
-    if running; then ok "Onde tourne"; urls; else warn "Onde n'est pas lancé"; fi
+    if running; then ok "Loom tourne"; urls; else warn "Loom n'est pas lancé"; fi
     service_installed && systemctl --user --no-pager status onde | head -5 || true
     ;;
   logs)
@@ -962,12 +963,12 @@ case "$cmd" in
   update)
     if [ -d .git ]; then git pull --ff-only; fi
     setup
-    service_active && systemctl --user restart onde && ok "Onde mis à jour et redémarré"
+    service_active && systemctl --user restart onde && ok "Loom mis à jour et redémarré"
     ;;
   uninstall)
     systemctl --user disable --now onde onde-hotspot.timer onde-backup.timer 2>/dev/null || true
-    rm -f "$UNIT" "$HS_TIMER" "$HS_TIMER_SVC" "$BK_TIMER" "$BK_SVC" "$HOME/.local/share/applications/onde.desktop" "$HOME/Desktop/Onde.desktop" \
-      "$HOME/Bureau/Onde.desktop" "$HOME/.config/autostart/onde-kiosk.desktop"
+    rm -f "$UNIT" "$HS_TIMER" "$HS_TIMER_SVC" "$BK_TIMER" "$BK_SVC" "$HOME/.local/share/applications/onde.desktop" "$HOME/Desktop/Loom.desktop" \
+      "$HOME/Bureau/Loom.desktop" "$HOME/.config/autostart/onde-kiosk.desktop"
     systemctl --user daemon-reload 2>/dev/null || true
     ok "Démarrage automatique retiré. Ta musique et tes playlists sont conservées."
     ;;

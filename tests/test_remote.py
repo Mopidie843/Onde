@@ -1,7 +1,7 @@
 """Accès à distance (Tailscale) : lecture de l'état. Les sorties JSON ci-dessous sont celles de `tailscale`."""
 from __future__ import annotations
 
-from onde import config, remote
+from loom import config, remote
 
 STATUS = {"BackendState": "Running",
           "Self": {"DNSName": "onde.tail1234.ts.net.", "TailscaleIPs": ["100.101.102.103", "fd7a:115c:a1e0::1"]}}

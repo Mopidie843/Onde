@@ -1,0 +1,6 @@
+windows/
+android/
+tests/
+*.exe
+*.zip
+.github/

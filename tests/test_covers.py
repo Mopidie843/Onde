@@ -11,7 +11,7 @@ import httpx
 import pytest
 from PIL import Image
 
-from onde import config, covers, db, net
+from loom import config, covers, db, net
 
 IMG_URL = "https://img.example.com/cover.jpg"
 
@@ -153,9 +153,116 @@ def test_search_online_survives_one_source_down(http):
     assert out["errors"] and out["errors"][0].startswith("Deezer")
 
 
+def test_search_meta_returns_preview_and_dedupes(http):
+    http.routes["https://itunes.apple.com/search"] = httpx.Response(200, json={"results": [
+        {"trackName": "Alors on danse", "artistName": "Stromae", "collectionName": "Cheese",
+         "artworkUrl100": "https://is1.mzstatic.com/a/100x100bb.jpg",
+         "previewUrl": "https://audio.example.com/itunes.m4a", "trackTimeMillis": 210000}]})
+    http.routes["https://api.deezer.com/search/track"] = httpx.Response(200, json={"data": [
+        {"title": "Alors On Danse", "duration": 209,
+         "artist": {"name": "Stromae"}, "album": {"title": "Cheese",
+         "cover_medium": "https://e-cdns-images.example.com/medium.jpg",
+         "cover_xl": "https://e-cdns-images.example.com/xl.jpg"},
+         "preview": "https://cdns-preview.example.com/doublon.mp3"},
+        {"title": "Ta Fête", "duration": 191,
+         "artist": {"name": "Stromae"}, "album": {"title": "Racine carrée",
+         "cover_medium": "https://e-cdns-images.example.com/medium2.jpg",
+         "cover_xl": "https://e-cdns-images.example.com/xl2.jpg"},
+         "preview": "https://cdns-preview.example.com/deezer.mp3"}]})
+    out = covers.search_meta("stromae")
+    # le doublon Apple/Deezer (même titre, artiste et album) ne compte qu'une fois
+    assert [r["source"] for r in out["results"]] == ["Apple Music", "Deezer"]
+    assert out["results"][0]["preview"] == "https://audio.example.com/itunes.m4a"
+    assert out["results"][1]["preview"] == "https://cdns-preview.example.com/deezer.mp3"
+    assert out["results"][1]["duration"] == 191
+
+
+def test_search_meta_caches_queries(http):
+    http.routes["https://itunes.apple.com/search"] = httpx.Response(200, json={"results": []})
+    http.routes["https://api.deezer.com/search/track"] = httpx.Response(200, json={"data": []})
+    http.routes["https://api.deezer.com/search/artist"] = httpx.Response(200, json={"data": []})
+    covers.search_meta("Stromae")
+    covers.search_meta("stromae")
+    assert len(http.requests) == 3  # 3 sources, une seule fois : la deuxième frappe sert le cache
+
+
+def test_search_meta_returns_artists(http):
+    http.routes["https://itunes.apple.com/search"] = httpx.Response(200, json={"results": []})
+    http.routes["https://api.deezer.com/search/track"] = httpx.Response(200, json={"data": []})
+    http.routes["https://api.deezer.com/search/artist"] = httpx.Response(200, json={"data": [
+        {"name": "Ninho", "nb_fan": 4200000, "picture_medium": "https://e-cdns.example.com/artist/med.jpg",
+         "picture_xl": "https://e-cdns.example.com/artist/xl.jpg"},
+        {"name": "Ninho", "nb_fan": 4200000}]})
+    out = covers.search_meta("ninho")
+    # les artistes remontent à part, sans doublon, avec leur photo de profil
+    assert [a["name"] for a in out["artists"]] == ["Ninho"]
+    assert out["artists"][0]["cover"].endswith("med.jpg")
+
+
 def test_deezer_quota_is_retried(http, monkeypatch):
     monkeypatch.setattr(covers, "DEEZER_QUOTA_WAIT", 0.0)
     answers = iter([httpx.Response(200, json={"error": {"code": 4, "message": "Quota limit exceeded"}}),
                     httpx.Response(200, json={"data": [{"id": 1}]})])
     http.routes["https://api.deezer.com/search/album"] = lambda request: next(answers)
     assert covers.deezer_api("https://api.deezer.com/search/album?q=x") == {"data": [{"id": 1}]}
+
+
+# --------------------------------------------------------------------------- fiche artiste du net
+def test_net_artist_fiche(http):
+    covers._net_artist_cache.clear()
+    http.routes["https://api.deezer.com/search/artist"] = httpx.Response(200, json={"data": [
+        {"id": 4050205, "name": "XXXTentacion", "nb_fan": 24000000,
+         "picture_medium": "https://e-cdns.example.com/a/med.jpg", "picture_xl": "https://e-cdns.example.com/a/xl.jpg"}]})
+    http.routes["https://api.deezer.com/artist/4050205/albums"] = httpx.Response(200, json={"data": [
+        {"id": 1, "title": "17", "cover_big": "https://e-cdns.example.com/17.jpg", "release_date": "2017-08-25", "record_type": "album"},
+        {"id": 2, "title": "A GHETTO CHRISTMAS CAROL!", "cover_big": "https://e-cdns.example.com/ep.jpg", "release_date": "2017-12-11", "record_type": "ep"},
+        {"id": 3, "title": "Look At Me!", "cover_big": "https://e-cdns.example.com/s.jpg", "release_date": "2017-01-01", "record_type": "single"},
+    ]})
+    http.routes["https://api.deezer.com/artist/4050205/top"] = httpx.Response(200, json={"data": [
+        {"id": 10, "title": "SAD!", "duration": 165, "preview": "https://e-cdns.example.com/p.mp3",
+         "artist": {"name": "XXXTentacion"}, "album": {"title": "17", "cover_medium": "https://e-cdns.example.com/med.jpg", "cover_xl": "https://e-cdns.example.com/xl.jpg"}},
+    ]})
+    d = covers.net_artist("xxxtentacion")
+    assert d["fans"] == 24000000
+    assert d["picture"].endswith("xl.jpg")
+    assert [a["kind"] for a in d["albums"]] == ["album", "ep", "single"]
+    assert [t["title"] for t in d["tracks"]] == ["SAD!"]
+
+
+def test_net_artist_inconnu_reste_vide(http):
+    covers._net_artist_cache.clear()
+    http.routes["https://api.deezer.com/search/artist"] = httpx.Response(200, json={"data": []})
+    assert covers.net_artist("artiste totalement inconnu") == {}
+
+
+def test_net_album_renvoie_la_tracklist(http, monkeypatch):
+    """Un album du net cliqué dans la discographie ouvre une vraie page : fiche + titres jouables."""
+    monkeypatch.setattr(covers, "net_artist", lambda name: {"name": name, "albums": [
+        {"title": "So Close to What", "cover": "https://img.example.com/c.jpg", "year": "2025", "kind": "album", "id": 123},
+        {"title": "Titre qui n'a rien à voir", "cover": "", "year": "2024", "kind": "single", "id": 9},
+    ]})
+    http.routes["https://api.deezer.com/album/123"] = httpx.Response(200, json={
+        "title": "So Close to What", "label": "RCA", "release_date": "2025-02-21",
+        "cover_xl": "https://img.example.com/xl.jpg", "artist": {"name": "Tate McRae"},
+        "genres": {"data": [{"name": "Pop"}]},
+        "tracks": {"data": [
+            {"title": "Sports car", "duration": 178, "preview": "https://p.example/1.mp3",
+             "track_position": 3, "disk_number": 1, "artist": {"name": "Tate McRae"},
+             "album": {"cover_medium": "https://img.example.com/m.jpg"}},
+            {"title": "It's ok I'm ok", "duration": 165, "preview": "", "track_position": 4,
+             "disk_number": 1, "artist": {"name": "Tate McRae"}},
+        ]},
+    })
+    out = covers.net_album("Tate McRae", "so close to what")
+    assert out["name"] == "So Close to What"
+    assert out["artist"] == "Tate McRae" and out["year"] == "2025" and out["label"] == "RCA"
+    assert out["kind"] == "album" and out["cover"] == "https://img.example.com/xl.jpg"
+    assert [t["title"] for t in out["tracks"]] == ["Sports car", "It's ok I'm ok"]
+    assert out["tracks"][0]["preview"] == "https://p.example/1.mp3"
+    assert out["tracks"][0]["album"] == "So Close to What"
+
+
+def test_net_album_inconnu_reste_vide(http, monkeypatch):
+    monkeypatch.setattr(covers, "net_artist", lambda name: {"name": name, "albums": []})
+    assert covers.net_album("Personne", "Nulle part") == {}
+    assert covers.net_album("", "") == {}

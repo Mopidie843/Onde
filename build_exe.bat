@@ -1,11 +1,11 @@
 @echo off
 rem ------------------------------------------------------------
-rem  Fabrique Onde.exe : un seul fichier, sans Python a installer
+rem  Fabrique Loom.exe : un seul fichier, sans Python a installer
 rem  sur les PC ou on le lance. Double-clique, patiente 2 a 5 min :
 rem  le resultat est dans le dossier "dist".
 rem  Il faut Python 3.10 ou plus sur CE PC (https://www.python.org).
 rem ------------------------------------------------------------
-title Onde - fabrication de Onde.exe
+title Onde - fabrication de Loom.exe
 cd /d "%~dp0"
 
 set "PY="
@@ -32,18 +32,18 @@ if errorlevel 1 goto fail
 "%BPY%" -m pip install -q --disable-pip-version-check -r requirements.txt "pyinstaller>=6.6"
 if errorlevel 1 goto fail
 
-echo [Onde] Fabrication de Onde.exe...
-"%BPY%" -m PyInstaller --noconfirm --clean onde.spec
+echo [Onde] Fabrication de Loom.exe...
+"%BPY%" -m PyInstaller --noconfirm --clean loom.spec
 if errorlevel 1 goto fail
 
 if exist "windows\tools\ffmpeg.exe" (
-  echo [Onde] Copie des outils Windows ^(ffmpeg^) a cote de Onde.exe...
+  echo [Onde] Copie des outils Windows ^(ffmpeg^) a cote de Loom.exe...
   xcopy /e /i /y /q "windows\tools" "dist\tools" >nul
 )
 
 echo.
-echo [Onde] Termine : %~dp0dist\Onde.exe
-echo Copie Onde.exe (avec le dossier tools) ou tu veux et double-clique dessus. Ses reglages (onde.env)
+echo [Onde] Termine : %~dp0dist\Loom.exe
+echo Copie Loom.exe (avec le dossier tools) ou tu veux et double-clique dessus. Ses reglages (onde.env)
 echo se creent a cote ; un ffmpeg.exe pose dans le meme dossier est utilise.
 echo.
 explorer dist

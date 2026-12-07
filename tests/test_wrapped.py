@@ -6,7 +6,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import db, main, stats
+from loom import db, main, stats
 
 
 def ts(year, month, day, hour=12):

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from onde import config, db, settings, tidy
+from loom import config, db, settings, tidy
 
 
 @pytest.fixture

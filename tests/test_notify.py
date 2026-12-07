@@ -7,7 +7,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from onde import users, config, db, main, notify, settings
+from loom import users, config, db, main, notify, settings
 
 
 @pytest.fixture
@@ -125,7 +125,7 @@ def test_notification_for_one_profile(n):
 
 
 def test_download_notifies_only_who_asked(n):
-    from onde import routes_import
+    from loom import routes_import
     users.update(1, password="secret123")
     pote = users.create("Pote", "pote-pass", "member")
     with users.use(pote):

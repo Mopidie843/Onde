@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from onde import align, db, lyrics, settings
+from loom import align, db, lyrics, settings
 
 PLAIN = "Première ligne\nDeuxième ligne\n\n[Refrain]\nTroisième ligne"
 LINES = ["Première ligne", "Deuxième ligne", "Troisième ligne"]
@@ -198,7 +198,7 @@ def test_plain_lyrics_found_are_aligned_and_saved(lib):
     assert lrc == d["synced"] and align.LRC_TAG in lrc
     assert align.due() == [] and align.run_once() == "idle"
     assert align.status()["done"] == 1
-    from onde import notify  # une notification « paroles synchronisées » est prévue pour l'appli
+    from loom import notify  # une notification « paroles synchronisées » est prévue pour l'appli
     ev = [e for e in notify.since(0) if e["kind"] == "lyrics"]
     assert ev and ev[-1]["text"] == "Artiste — Titre" and ev[-1]["link"] == "#/album/1"
     # le .lrc écrit est reconnu comme le nôtre
@@ -317,7 +317,7 @@ def test_edited_meanwhile_is_not_overwritten(lib, monkeypatch):
 def test_api(lib, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from onde import main
+    from loom import main
 
     monkeypatch.setattr(align, "start_background", lambda delay=0: None)
     c = TestClient(main.app)  # (sans « with » : pas de tâches de fond)
@@ -341,7 +341,7 @@ def test_worker_reports_bad_audio_without_ai_modules(tmp_path):
     import subprocess
 
     job = {"audio": str(tmp_path / "absent.mp3"), "lines": LINES, "language": "fr", "model": "tiny"}
-    r = subprocess.run([sys.executable, "-m", "onde.align_worker"], input=json.dumps(job),
+    r = subprocess.run([sys.executable, "-m", "loom.align_worker"], input=json.dumps(job),
                        capture_output=True, text=True, timeout=120, cwd=str(align.config.ROOT))
     msg = json.loads(r.stdout.strip().splitlines()[-1])
     assert msg["ok"] is False and msg["error"] in ("missing", "audio")

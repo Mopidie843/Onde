@@ -5,7 +5,7 @@ import sqlite3
 
 import pytest
 
-from onde import db, share
+from loom import db, share
 
 
 @pytest.fixture
